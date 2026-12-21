@@ -153,7 +153,7 @@ body.locked .page,body.locked .tabs,body.locked .modal{visibility:hidden}
   <button class="btn s" id="sExport" data-t="export"></button>
   <button class="btn s" id="sImport" data-t="import"></button>
   <input type="file" id="impFile" accept=".json,application/json" hidden>
-  <div style="text-align:center;color:#475569;font-size:12px;margin-top:22px">ZAR Shift · v4</div>
+  <div style="text-align:center;color:#475569;font-size:12px;margin-top:22px">ZAR Shift · v5</div>
 </section>
 
 <!-- شريط التبويبات -->
@@ -169,6 +169,14 @@ body.locked .page,body.locked .tabs,body.locked .modal{visibility:hidden}
 <!-- نافذة موظف (تعديل) -->
 <section class="modal" id="m-edit"></section>
 
+<section class="modal" id="m-pdf" style="padding:0;background:#334155">
+  <div style="position:sticky;top:0;z-index:2;background:#0b1120f2;padding:calc(var(--st) + 10px) 12px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)">
+    <button class="ib" id="pvClose">✕</button>
+    <div id="pvTitle" style="flex:1;font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+    <button class="btn" id="pvSave" style="width:auto;margin:0;padding:10px 14px;font-size:14px" data-t="pdfSave"></button>
+  </div>
+  <div id="pvPages" style="padding:12px 10px calc(var(--sb) + 20px);overflow-x:auto"></div>
+</section>
 <div class="viewer" id="viewer"><img id="viewImg" alt=""></div>
 <div class="toast" id="toast"></div>
 <input type="file" id="camFile" accept="image/*" capture="environment" hidden>
@@ -196,6 +204,7 @@ const I18N = {
     noNotes: "لا توجد ملاحظات", info: "المعلومات", call: "📞 اتصال",
     reports: "التقارير", monthOf: "شهر", emp: "الموظف", shareReport: "📤 مشاركة التقرير", noData: "لا توجد بيانات لهذا الشهر",
     settings: "الإعدادات", language: "اللغة", cycleStart: "أول يوم في وجبتك الحالية", cycleLen: "طول الوجبة (أيام)",
+    pdfSave: "⬆️ حفظ / مشاركة", pdfZoom: "اضغط على الصفحة للتكبير",
     pdfNight: "📄 تقرير الليلة PDF", pdfMonth: "📄 تقرير الشهر PDF (كل الموظفين)", pdfEmp: "📄 تقرير الموظف لهذا الشهر PDF", making: "جارٍ تجهيز التقرير…",
     supName: "اسم المشرف (يظهر في التقارير)", siteName: "اسم الجهة / الموقع (يظهر في التقارير)", defSite: "كرفان الحوضيات",
     p_night: "تقرير شفت ليلي", p_month: "التقرير الشهري للموظفين", p_emp: "التقرير الشهري للموظف", p_sup: "المشرف", p_sign: "توقيع المشرف", p_date: "التاريخ",
@@ -229,6 +238,7 @@ const I18N = {
     noNotes: "No notes", info: "Info", call: "📞 Call",
     reports: "Reports", monthOf: "Month", emp: "Employee", shareReport: "📤 Share report", noData: "No data for this month",
     settings: "Settings", language: "Language", cycleStart: "First day of your current rotation", cycleLen: "Rotation length (days)",
+    pdfSave: "⬆️ Save / Share", pdfZoom: "Tap a page to zoom",
     pdfNight: "📄 Night report PDF", pdfMonth: "📄 Monthly PDF (all staff)", pdfEmp: "📄 This month’s PDF", making: "Preparing report…",
     supName: "Supervisor name (shown in reports)", siteName: "Site / department (shown in reports)", defSite: "Tankers Caravan",
     p_night: "Night shift report", p_month: "Monthly staff report", p_emp: "Employee monthly report", p_sup: "Supervisor", p_sign: "Supervisor signature", p_date: "Date",
@@ -655,19 +665,34 @@ async function toPDF(pages) {
   push(`trailer\n<< /Size ${n} /Root 1 0 R >>\nstartxref\n${xs}\n%%EOF`);
   return new Blob(parts, { type: "application/pdf" });
 }
-let pdfBusy = false;
+let pdfBusy = false, pvFile = null, pvPromise = null;
 async function pdfRun(build, name) {
   if (pdfBusy) return; pdfBusy = true; toast(L.making);
   try {
     const pages = await build();
     pages.forEach((P, i) => P.foot(pages.length > 1 ? `${L.p_page} ${i + 1} / ${pages.length}` : ""));
-    const file = new File([await toPDF(pages)], name.replace(/[\\/:*?"<>|]/g, "-") + ".pdf", { type: "application/pdf" });
-    window.__lastPdf = file;
-    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
-    const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; a.click();
+    // نعرض الصفحات قبال المستخدم فورًا، والملف ينجهز بالخلفية للحفظ
+    const box = $("pvPages"); box.innerHTML = "";
+    for (const P of pages) {
+      const img = new Image(); img.src = URL.createObjectURL(await new Promise((r) => P.c.toBlob(r, "image/jpeg", 0.9)));
+      img.style.cssText = "display:block;width:100%;margin:0 auto 12px;background:#fff;box-shadow:0 4px 18px #0006;border-radius:4px";
+      img.onclick = () => { const z = img.dataset.z === "1"; img.dataset.z = z ? "" : "1"; img.style.width = z ? "100%" : "230%"; img.style.maxWidth = "none"; };
+      box.appendChild(img);
+    }
+    box.insertAdjacentHTML("beforeend", `<div style="text-align:center;color:#cbd5e1;font-size:12.5px">${L.pdfZoom}</div>`);
+    $("toast").classList.remove("on"); $("pvTitle").textContent = name; $("m-pdf").classList.add("on"); $("m-pdf").scrollTop = 0;
+    pvFile = null;
+    pvPromise = toPDF(pages).then((b) => (pvFile = new File([b], name.replace(/[\\/:*?"<>|]/g, "-") + ".pdf", { type: "application/pdf" })));
+    window.__lastPdf = pvPromise;
   } catch (e) { toast("✗ " + (e && e.message || e)); }
   finally { pdfBusy = false; }
 }
+$("pvClose").onclick = () => { $("m-pdf").classList.remove("on"); $("pvPages").querySelectorAll("img").forEach((i) => URL.revokeObjectURL(i.src)); $("pvPages").innerHTML = ""; };
+$("pvSave").onclick = async () => {
+  const file = pvFile || await pvPromise; if (!file) return;
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; a.click();
+};
 $("nPdf").onclick = () => pdfRun(() => nightPages(nDate), `${L.p_night} ${nDate}`);
 $("rPdf").onclick = () => pdfRun(() => monthPages(rMonth), `${L.p_month} ${rMonth}`);
 
