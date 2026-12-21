@@ -118,7 +118,8 @@ body.locked .page,body.locked .tabs,body.locked .modal{visibility:hidden}
   </div>
   <div id="nList"></div>
   <div class="fld" style="margin-top:6px"><label data-t="nightNotes"></label><textarea id="nNote"></textarea></div>
-  <button class="btn" id="nReport" data-t="nightReport"></button>
+  <button class="btn" id="nPdf" data-t="pdfNight"></button>
+  <button class="btn s" id="nReport" data-t="nightReport"></button>
 </section>
 
 <!-- الموظفون -->
@@ -133,7 +134,8 @@ body.locked .page,body.locked .tabs,body.locked .modal{visibility:hidden}
   <div class="top"><div><h1 data-t="reports"></h1><small id="rSub"></small></div>
     <div style="display:flex;gap:8px"><button class="ib" id="rPrev">‹</button><button class="ib" id="rNext">›</button></div></div>
   <div class="card" style="padding:6px 8px;overflow-x:auto"><table id="rTable"></table></div>
-  <button class="btn" id="rShare" data-t="shareReport"></button>
+  <button class="btn" id="rPdf" data-t="pdfMonth"></button>
+  <button class="btn s" id="rShare" data-t="shareReport"></button>
 </section>
 
 <!-- الإعدادات -->
@@ -143,13 +145,15 @@ body.locked .page,body.locked .tabs,body.locked .modal{visibility:hidden}
   <div class="fld"><label data-t="cycleStart"></label><input type="date" id="sCycle" style="direction:ltr"></div>
   <div class="fld"><label data-t="cycleLen"></label><input type="number" id="sLen" inputmode="numeric" style="direction:ltr"></div>
   <div class="fld"><label data-t="shiftHours"></label><input id="sHours" style="direction:ltr"></div>
+  <div class="fld"><label data-t="supName"></label><input id="sSup"></div>
+  <div class="fld"><label data-t="siteName"></label><input id="sSite"></div>
   <button class="btn g" id="sSave" data-t="save"></button>
   <div class="sec" data-t="backup"></div>
   <p style="color:var(--mut);font-size:13px;line-height:1.7;margin:0 4px 10px" data-t="backupHint"></p>
   <button class="btn s" id="sExport" data-t="export"></button>
   <button class="btn s" id="sImport" data-t="import"></button>
   <input type="file" id="impFile" accept=".json,application/json" hidden>
-  <div style="text-align:center;color:#475569;font-size:12px;margin-top:22px">ZAR Shift · v2</div>
+  <div style="text-align:center;color:#475569;font-size:12px;margin-top:22px">ZAR Shift · v3</div>
 </section>
 
 <!-- شريط التبويبات -->
@@ -192,6 +196,11 @@ const I18N = {
     noNotes: "لا توجد ملاحظات", info: "المعلومات", call: "📞 اتصال",
     reports: "التقارير", monthOf: "شهر", emp: "الموظف", shareReport: "📤 مشاركة التقرير", noData: "لا توجد بيانات لهذا الشهر",
     settings: "الإعدادات", language: "اللغة", cycleStart: "أول يوم في وجبتك الحالية", cycleLen: "طول الوجبة (أيام)",
+    pdfNight: "📄 تقرير الليلة PDF", pdfMonth: "📄 تقرير الشهر PDF (كل الموظفين)", pdfEmp: "📄 تقرير الموظف لهذا الشهر PDF", making: "جارٍ تجهيز التقرير…",
+    supName: "اسم المشرف (يظهر في التقارير)", siteName: "اسم الجهة / الموقع (يظهر في التقارير)", defSite: "كرفان الحوضيات",
+    p_night: "تقرير شفت ليلي", p_month: "التقرير الشهري للموظفين", p_emp: "التقرير الشهري للموظف", p_sup: "المشرف", p_sign: "توقيع المشرف", p_date: "التاريخ",
+    p_status: "الحالة", p_day: "اليوم", p_made: "أُعِدّ في", p_page: "صفحة", p_summary: "الملخّص", p_details: "التفاصيل اليومية", p_none: "لا توجد سجلات في هذا الشهر",
+    p_hours: "وقت الشفت", p_count: "عدد الموظفين", p_absent: "الغائبون",
     shiftHours: "وقت الشفت", pin: "رمز القفل (اختياري)", pinPh: "اتركه فارغًا بلا قفل",
     backup: "النسخ الاحتياطي", backupHint: "كل المعلومات محفوظة على هذا الجهاز فقط. صدّر نسخة احتياطية بين حين وآخر واحفظها في الملفات.",
     export: "⬇️ تصدير نسخة احتياطية", import: "⬆️ استيراد نسخة احتياطية", importOk: "✓ تمّ الاستيراد", importConfirm: "سيستبدل الاستيراد كل البيانات الحالية. متابعة؟",
@@ -220,6 +229,11 @@ const I18N = {
     noNotes: "No notes", info: "Info", call: "📞 Call",
     reports: "Reports", monthOf: "Month", emp: "Employee", shareReport: "📤 Share report", noData: "No data for this month",
     settings: "Settings", language: "Language", cycleStart: "First day of your current rotation", cycleLen: "Rotation length (days)",
+    pdfNight: "📄 Night report PDF", pdfMonth: "📄 Monthly PDF (all staff)", pdfEmp: "📄 This month’s PDF", making: "Preparing report…",
+    supName: "Supervisor name (shown in reports)", siteName: "Site / department (shown in reports)", defSite: "Tankers Caravan",
+    p_night: "Night shift report", p_month: "Monthly staff report", p_emp: "Employee monthly report", p_sup: "Supervisor", p_sign: "Supervisor signature", p_date: "Date",
+    p_status: "Status", p_day: "Day", p_made: "Generated", p_page: "Page", p_summary: "Summary", p_details: "Daily details", p_none: "No records this month",
+    p_hours: "Shift hours", p_count: "Staff", p_absent: "Absent",
     shiftHours: "Shift hours", pin: "Lock PIN (optional)", pinPh: "Leave empty for no lock",
     backup: "Backup", backupHint: "All data is stored on this device only. Export a backup now and then and keep it in Files.",
     export: "⬇️ Export backup", import: "⬆️ Import backup", importOk: "✓ Imported", importConfirm: "Importing replaces all current data. Continue?",
@@ -232,7 +246,7 @@ const I18N = {
   },
 };
 const SETKEY = "zarshift.set";
-const SET = Object.assign({ lang: "ar", cycle: "", len: 15, hours: "18:00 – 06:00", pin: "" }, JSON.parse(localStorage.getItem(SETKEY) || "{}"));
+const SET = Object.assign({ lang: "ar", cycle: "", len: 15, hours: "18:00 – 06:00", pin: "", sup: "", site: "" }, JSON.parse(localStorage.getItem(SETKEY) || "{}"));
 const saveSet = () => localStorage.setItem(SETKEY, JSON.stringify(SET));
 let L = I18N[SET.lang];
 const loc = () => SET.lang === "ar" ? "ar-IQ-u-nu-latn" : "en-GB";
@@ -423,6 +437,7 @@ async function openEmp(id) {
       ${e.idno ? `<span>${L.idno}</span><b style="direction:ltr;text-align:start">${esc(e.idno)}</b>` : ""}
       ${e.start ? `<span>${L.startDate}</span><b>${fmtD(e.start, { year: "numeric", month: "numeric", day: "numeric" })}</b>` : ""}
       ${e.notes ? `<span>${L.notes}</span><b style="font-weight:500;white-space:pre-wrap">${esc(e.notes)}</b>` : ""}</div>
+    <button class="btn" id="mePdf">${L.pdfEmp}</button>
     ${e.phone ? `<a class="btn s" style="display:block;text-align:center;text-decoration:none" href="tel:${esc(e.phone.replace(/[^\d+]/g, ""))}">${L.call}</a>` : ""}
     <div class="sec">${L.log}</div>
     <div class="card"><div class="seg" id="nkSeg">${["note", "warn", "err", "thx"].map((k, i) => `<button data-k="${k}" class="${i ? "" : "on"}">${L["nk_" + k]}</button>`).join("")}</div>
@@ -432,6 +447,7 @@ async function openEmp(id) {
   M.classList.add("on"); M.scrollTop = 0;
   $("meBack").onclick = () => { M.classList.remove("on"); render(); };
   $("meEdit").onclick = () => editEmp(id);
+  $("mePdf").onclick = () => pdfRun(async () => [...(await empPages(e, ymd(new Date()).slice(0, 7)))], `${e.name} ${ymd(new Date()).slice(0, 7)}`);
   if (e.photo) $("meAv").onclick = () => viewImage(e.photo);
   let nk = "note";
   $("nkSeg").onclick = (ev) => { const b = ev.target.closest("button"); if (!b) return; nk = b.dataset.k; $("nkSeg").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); };
@@ -497,10 +513,168 @@ $("rShare").onclick = async () => {
   share(lines.join("\n"), L.m_title);
 };
 
+// ======================= تقارير PDF =======================
+// كل صفحة تنرسم على canvas بحجم A4 (العربي ينرسم صح لأن المتصفح نفسه يرسم الخط)، وبعدين تنجمع بملف PDF
+const PW = 1240, PH = 1754, MG = 80, FONT = '-apple-system,"SF Arabic","Segoe UI",Tahoma,Arial,sans-serif';
+function Page(title, sub) {
+  const c = document.createElement("canvas"); c.width = PW; c.height = PH;
+  const x = c.getContext("2d"), rtl = SET.lang === "ar";
+  x.fillStyle = "#fff"; x.fillRect(0, 0, PW, PH); x.direction = rtl ? "rtl" : "ltr"; x.textBaseline = "middle";
+  const P = { c, x, rtl, y: 0 };
+  P.t = (s, X, Y, o = {}) => { x.font = `${o.b ? 700 : 400} ${o.s || 24}px ${FONT}`; x.fillStyle = o.c || "#0f172a"; x.textAlign = o.a || "start"; x.fillText(String(s), P.X(X), Y); };
+  P.X = (X) => rtl ? PW - X : X;                       // X من جهة بداية السطر
+  P.w = (s, o = {}) => { x.font = `${o.b ? 700 : 400} ${o.s || 24}px ${FONT}`; return x.measureText(String(s)).width; };
+  P.rect = (X, Y, W, H, fill, stroke) => { const rx = rtl ? PW - X - W : X; if (fill) { x.fillStyle = fill; x.fillRect(rx, Y, W, H); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = 1.5; x.strokeRect(rx, Y, W, H); } };
+  // الترويسة
+  x.fillStyle = "#1e3a8a"; x.fillRect(0, 0, PW, 150);
+  P.t(SET.site || L.defSite, MG, 52, { s: 26, c: "#c7d2fe", b: 1 });
+  P.t(title, MG, 102, { s: 40, c: "#fff", b: 1 });
+  P.t("ZAR Shift", PW - MG, 52, { s: 22, c: "#c7d2fe", a: "end" });
+  if (sub) P.t(sub, PW - MG, 102, { s: 26, c: "#fff", a: "end", b: 1 });
+  P.y = 190;
+  P.line = (txt, o = {}) => { P.t(txt, MG, P.y, o); P.y += (o.s || 24) + 18; };
+  P.wrap = (txt, maxW, o = {}) => { const out = []; String(txt).split("\n").forEach((par) => { let ln = ""; par.split(" ").forEach((w) => { const t = ln ? ln + " " + w : w; if (P.w(t, o) > maxW && ln) { out.push(ln); ln = w; } else ln = t; }); out.push(ln); }); return out; };
+  P.boxes = (items) => {                                // مربعات الأرقام
+    const n = items.length, gap = 14, W = (PW - 2 * MG - gap * (n - 1)) / n, H = n > 6 ? 104 : 120;
+    items.forEach(([lab, val, col], i) => { const X = MG + i * (W + gap); P.rect(X, P.y, W, H, "#f1f5f9", "#cbd5e1");
+      x.font = `700 44px ${FONT}`; x.fillStyle = col || "#0f172a"; x.textAlign = "center"; x.fillText(String(val), P.X(X + W / 2), P.y + 48);
+      x.font = `400 21px ${FONT}`; x.fillStyle = "#475569"; x.fillText(lab, P.X(X + W / 2), P.y + 92); });
+    P.y += H + 26;
+  };
+  P.head = (txt) => { P.rect(MG, P.y, 8, 34, "#1e3a8a"); P.t(txt, MG + 22, P.y + 17, { s: 28, b: 1 }); P.y += 56; };
+  P.foot = (pg) => { x.strokeStyle = "#cbd5e1"; x.beginPath(); x.moveTo(MG, PH - 90); x.lineTo(PW - MG, PH - 90); x.stroke();
+    P.t(`${L.p_made}: ${new Date().toLocaleString(loc(), { year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" })}`, MG, PH - 55, { s: 19, c: "#64748b" });
+    if (pg) P.t(pg, PW - MG, PH - 55, { s: 19, c: "#64748b", a: "end" }); };
+  P.sign = () => { const Y = Math.max(P.y + 50, PH - 300); P.t(`${L.p_sup}: ${SET.sup || "........................"}`, MG, Y, { s: 24, b: 1 });
+    P.t(`${L.p_sign}: ........................`, PW / 2, Y, { s: 24 }); P.t(`${L.p_date}: ......../......../........`, MG, Y + 60, { s: 24 }); };
+  return P;
+}
+// جدول يتوزع على صفحات حسب الحاجة. cols: [{h, w(نسبة), a}]
+function table(pages, mk, cols, rows, opt = {}) {
+  let P = pages[pages.length - 1];
+  const W = PW - 2 * MG, tw = cols.reduce((s, c) => s + c.w, 0), RH = opt.rh || 50, bottom = PH - 130 - (opt.reserve || 0);
+  const xs = []; let acc = MG; cols.forEach((c) => { const w = c.w / tw * W; xs.push([acc, w]); acc += w; });
+  const header = () => { P.rect(MG, P.y, W, RH, "#1e3a8a"); cols.forEach((c, i) => cell(c.h, i, P.y, { b: 1, c: "#fff", s: 21 })); P.y += RH; };
+  const cell = (v, i, Y, o) => { const [X, w] = xs[i], a = cols[i].a || "center";
+    let s = String(v == null ? "" : v); const f = { s: o.s || 22, b: o.b }; while (P.w(s, f) > w - 14 && s.length > 1) s = s.slice(0, -2) + "…";
+    P.t(s, a === "center" ? X + w / 2 : X + 10, Y + RH / 2, { ...f, c: o.c, a: a === "center" ? "center" : "start" }); };
+  header();
+  rows.forEach((r, ri) => {
+    if (P.y + RH > bottom) { P = mk(); pages.push(P); header(); }
+    P.rect(MG, P.y, W, RH, r.bg || (ri % 2 ? "#f8fafc" : "#fff"), "#e2e8f0");
+    r.v.forEach((v, i) => cell(v, i, P.y, { b: r.b && r.b.includes(i), c: r.c && r.c[i] }));
+    P.y += RH;
+  });
+  P.y += 24; return P;
+}
+const STC = { p: "#15803d", l: "#b45309", v: "#1d4ed8", k: "#7e22ce", a: "#b91c1c" };
+const dNum = (s) => fmtD(s, { year: "numeric", month: "numeric", day: "numeric" }), dDay = (s) => fmtD(s, { weekday: "long" });
+
+async function nightPages(date) {
+  const n = (night && night.date === date) ? night : await loadNight(date);
+  const emps = (await all("emps")).filter((e) => e.active !== false || (n.e[e.id] && n.e[e.id].st)).sort((a, b) => a.name.localeCompare(b.name, "ar"));
+  const mk = () => Page(L.p_night, dNum(date)); const pages = [mk()]; let P = pages[0];
+  P.line(`${dDay(date)} · ${L.p_hours}: ${SET.hours}${SET.sup ? " · " + L.p_sup + ": " + SET.sup : ""}`, { s: 24, c: "#334155" });
+  const rs = emps.map((e) => n.e[e.id] || {}), sum = (k) => rs.reduce((s, r) => s + (+r[k] || 0), 0);
+  P.boxes([[L.p_count, emps.length], [L.present, rs.filter((r) => r.st === "p" || r.st === "l").length, "#15803d"],
+    [L.absentLeave, rs.filter((r) => ["a", "v", "k"].includes(r.st)).length, "#b91c1c"], [L.w_vou, sum("vou")], [L.w_aud, sum("aud")], [L.w_wgt, sum("wgt")]]);
+  P.head(L.rep_att);
+  P = table(pages, mk, [{ h: "#", w: 4 }, { h: L.emp, w: 26, a: "start" }, { h: L.role, w: 16 }, { h: L.p_status, w: 10 }, { h: L.post, w: 16 }, { h: L.w_vou, w: 10 }, { h: L.w_aud, w: 9 }, { h: L.w_wgt, w: 9 }],
+    emps.map((e, i) => { const r = n.e[e.id] || {}; return { v: [i + 1, e.name, L.roles[e.role] || "", r.st ? L["st_" + r.st] : "—", r.post ? L.roles[r.post] : "", r.vou || "", r.aud || "", r.wgt || ""], c: [, , , r.st ? STC[r.st] : "#94a3b8"], b: [3] }; })
+      .concat([{ v: ["", L.rep_total, "", "", "", sum("vou"), sum("aud"), sum("wgt")], bg: "#e0e7ff", b: [1, 5, 6, 7] }]), { reserve: 0 });
+  if (n.note) { if (P.y > PH - 500) { P = mk(); pages.push(P); } P.head(L.nightNotes); P.wrap(n.note, PW - 2 * MG, { s: 24 }).forEach((l) => P.line(l, { s: 24 })); }
+  if (P.y > PH - 210) { P = mk(); pages.push(P); }
+  P.sign(); return pages;
+}
+async function empPages(e, month) {
+  const nights = (await all("nights")).filter((n) => n.date.startsWith(month) && n.e[e.id] && n.e[e.id].st).sort((a, b) => a.date.localeCompare(b.date));
+  const notes = (await all("notes")).filter((n) => n.emp === e.id && ymd(new Date(n.t)).startsWith(month)).sort((a, b) => a.t - b.t);
+  const [y, m] = month.split("-").map(Number), mName = new Date(y, m - 1, 1).toLocaleDateString(loc(), { month: "long", year: "numeric" });
+  const mk = () => Page(L.p_emp, mName); const pages = [mk()]; let P = pages[0];
+  // صورة وبيانات الموظف
+  const x = P.x; let ph = null; if (e.photo) { try { ph = await createImageBitmap((await get("blobs", e.photo)).blob); } catch (er) {} }
+  const S = 120, px = P.rtl ? PW - MG - S : MG;
+  x.save(); x.beginPath(); x.arc(px + S / 2, P.y + S / 2, S / 2, 0, Math.PI * 2); x.clip();
+  if (ph) { const k = Math.max(S / ph.width, S / ph.height); x.drawImage(ph, px + (S - ph.width * k) / 2, P.y + (S - ph.height * k) / 2, ph.width * k, ph.height * k); }
+  else { x.fillStyle = "#e2e8f0"; x.fillRect(px, P.y, S, S); }
+  x.restore();
+  const tx = MG + S + 30; P.t(e.name, tx, P.y + 22, { s: 34, b: 1 });
+  P.t([L.roles[e.role], e.phone, e.idno && (L.idno + ": " + e.idno)].filter(Boolean).join("   ·   "), tx, P.y + 66, { s: 22, c: "#475569" });
+  if (e.start) P.t(`${L.startDate}: ${dNum(e.start)}`, tx, P.y + 102, { s: 22, c: "#475569" });
+  P.y += S + 30;
+  const c = { p: 0, l: 0, v: 0, k: 0, a: 0 }, sum = { vou: 0, aud: 0, wgt: 0 };
+  nights.forEach((n) => { const r = n.e[e.id]; c[r.st]++; ["vou", "aud", "wgt"].forEach((k) => (sum[k] += +r[k] || 0)); });
+  P.head(L.p_summary);
+  P.boxes([[L.col_p, c.p + c.l, "#15803d"], [L.col_l, c.l, "#b45309"], [L.col_a, c.a, "#b91c1c"], [L.col_v, c.v + c.k, "#1d4ed8"], [L.w_vou, sum.vou], [L.w_aud, sum.aud], [L.w_wgt, sum.wgt]]);
+  P.head(L.p_details);
+  if (!nights.length) P.line(L.p_none, { s: 24, c: "#64748b" });
+  else P = table(pages, mk, [{ h: L.p_date, w: 16 }, { h: L.p_day, w: 16 }, { h: L.p_status, w: 14 }, { h: L.post, w: 22 }, { h: L.w_vou, w: 10 }, { h: L.w_aud, w: 10 }, { h: L.w_wgt, w: 10 }],
+    nights.map((n) => { const r = n.e[e.id]; return { v: [dNum(n.date), dDay(n.date), L["st_" + r.st], r.post ? L.roles[r.post] : "", r.vou || "", r.aud || "", r.wgt || ""], c: [, , STC[r.st]], b: [2] }; })
+      .concat([{ v: [L.rep_total, "", "", "", sum.vou, sum.aud, sum.wgt], bg: "#e0e7ff", b: [0, 4, 5, 6] }]), { rh: nights.length > 24 ? 27 : 36 });
+  if (notes.length) {
+    if (P.y > PH - 450) { P = mk(); pages.push(P); }
+    P.head(L.log);
+    for (const nt of notes) { const lines = P.wrap(`${L["nk_" + nt.k]} (${new Date(nt.t).toLocaleDateString(loc())}): ${nt.text}`, PW - 2 * MG, { s: 22 });
+      if (P.y + lines.length * 40 > PH - 330) { P = mk(); pages.push(P); }
+      lines.forEach((l) => P.line(l, { s: 22, c: nt.k === "err" || nt.k === "warn" ? "#b91c1c" : nt.k === "thx" ? "#15803d" : "#0f172a" })); }
+  }
+  if (P.y > PH - 210) { P = mk(); pages.push(P); }
+  P.sign(); return pages;
+}
+async function monthPages(month) {
+  const rows = await monthData(), mName = monthName();
+  const mk = () => Page(L.p_month, mName); const pages = [mk()]; let P = pages[0];
+  const t = rows.reduce((s, { c }) => (["p", "l", "a", "v", "k", "vou", "aud", "wgt"].forEach((k) => (s[k] = (s[k] || 0) + c[k])), s), {});
+  P.boxes([[L.p_count, rows.length], [L.col_p, (t.p || 0) + (t.l || 0), "#15803d"], [L.col_a, t.a || 0, "#b91c1c"], [L.w_vou, t.vou || 0], [L.w_aud, t.aud || 0], [L.w_wgt, t.wgt || 0]]);
+  P.head(L.p_summary);
+  P = table(pages, mk, [{ h: "#", w: 5 }, { h: L.emp, w: 31, a: "start" }, { h: L.col_p, w: 9 }, { h: L.col_l, w: 9 }, { h: L.col_a, w: 9 }, { h: L.col_v, w: 9 }, { h: L.w_vou, w: 10 }, { h: L.w_aud, w: 9 }, { h: L.w_wgt, w: 9 }],
+    rows.map(({ e, c }, i) => ({ v: [i + 1, e.name, c.p + c.l, c.l, c.a, c.v + c.k, c.vou, c.aud, c.wgt], c: [, , , , c.a ? "#b91c1c" : null], b: [6] })));
+  P.sign();
+  for (const { e } of rows) pages.push(...(await empPages(e, month)));
+  return pages;
+}
+// يجمع صفحات canvas بملف PDF (صور JPEG داخل صفحات A4)
+async function toPDF(pages) {
+  const enc = new TextEncoder(), parts = [], xref = []; let off = 0;
+  const push = (d) => { const b = typeof d === "string" ? enc.encode(d) : d; parts.push(b); off += b.length; };
+  const imgs = [];
+  for (const P of pages) imgs.push(new Uint8Array(await (await new Promise((r) => P.c.toBlob(r, "image/jpeg", 0.88))).arrayBuffer()));
+  const N = pages.length;
+  push("%PDF-1.4\n");
+  xref[1] = off; push("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+  xref[2] = off; push(`2 0 obj\n<< /Type /Pages /Kids [${pages.map((_, i) => `${3 + i * 3} 0 R`).join(" ")}] /Count ${N} >>\nendobj\n`);
+  pages.forEach((P, i) => {
+    const o = 3 + i * 3, cs = "q 595.28 0 0 841.89 0 0 cm /Im0 Do Q";
+    xref[o] = off; push(`${o} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ${o + 2} 0 R >> >> /Contents ${o + 1} 0 R >>\nendobj\n`);
+    xref[o + 1] = off; push(`${o + 1} 0 obj\n<< /Length ${cs.length} >>\nstream\n${cs}\nendstream\nendobj\n`);
+    xref[o + 2] = off; push(`${o + 2} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${P.c.width} /Height ${P.c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgs[i].length} >>\nstream\n`);
+    push(imgs[i]); push("\nendstream\nendobj\n");
+  });
+  const xs = off, n = 3 + N * 3;
+  push(`xref\n0 ${n}\n0000000000 65535 f \n` + Array.from({ length: n - 1 }, (_, i) => String(xref[i + 1]).padStart(10, "0") + " 00000 n \n").join(""));
+  push(`trailer\n<< /Size ${n} /Root 1 0 R >>\nstartxref\n${xs}\n%%EOF`);
+  return new Blob(parts, { type: "application/pdf" });
+}
+let pdfBusy = false;
+async function pdfRun(build, name) {
+  if (pdfBusy) return; pdfBusy = true; toast(L.making);
+  try {
+    const pages = await build();
+    pages.forEach((P, i) => P.foot(pages.length > 1 ? `${L.p_page} ${i + 1} / ${pages.length}` : ""));
+    const file = new File([await toPDF(pages)], name.replace(/[\\/:*?"<>|]/g, "-") + ".pdf", { type: "application/pdf" });
+    window.__lastPdf = file;
+    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; a.click();
+  } catch (e) { toast("✗ " + (e && e.message || e)); }
+  finally { pdfBusy = false; }
+}
+$("nPdf").onclick = () => pdfRun(() => nightPages(nDate), `${L.p_night} ${nDate}`);
+$("rPdf").onclick = () => pdfRun(() => monthPages(rMonth), `${L.p_month} ${rMonth}`);
+
 // ======================= الإعدادات =======================
-function renderSet() { $("sCycle").value = SET.cycle; $("sLen").value = SET.len; $("sHours").value = SET.hours; applyLang(); }
+function renderSet() { $("sCycle").value = SET.cycle; $("sLen").value = SET.len; $("sHours").value = SET.hours; $("sSup").value = SET.sup || ""; $("sSite").value = SET.site || ""; applyLang(); }
 $("langSeg").onclick = (ev) => { const b = ev.target.closest("button"); if (!b) return; SET.lang = b.dataset.l; saveSet(); applyLang(); };
-$("sSave").onclick = () => { SET.cycle = $("sCycle").value; SET.len = Math.max(1, +$("sLen").value || 15); SET.hours = $("sHours").value.trim() || SET.hours; saveSet(); toast(L.saved); };
+$("sSave").onclick = () => { SET.cycle = $("sCycle").value; SET.len = Math.max(1, +$("sLen").value || 15); SET.hours = $("sHours").value.trim() || SET.hours; SET.sup = $("sSup").value.trim(); SET.site = $("sSite").value.trim(); saveSet(); toast(L.saved); };
 const b64 = (blob) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });
 $("sExport").onclick = async () => {
   const blobs = await all("blobs");
