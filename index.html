@@ -153,12 +153,12 @@ body.locked .page,body.locked .tabs,body.locked .modal{visibility:hidden}
   <button class="btn s" id="sExport" data-t="export"></button>
   <button class="btn s" id="sImport" data-t="import"></button>
   <input type="file" id="impFile" accept=".json,application/json" hidden>
-  <div style="text-align:center;color:#475569;font-size:12px;margin-top:22px">ZAR Shift · v6</div>
+  <div style="text-align:center;color:#475569;font-size:12px;margin-top:22px">ZAR Shift · v7</div>
 </section>
 
 <!-- شريط التبويبات -->
 <nav class="tabs" id="tabs">
-  <button data-p="night" class="on"><i>🌙</i><span data-t="tNight"></span></button>
+  <button data-p="night" class="on"><i>🌆</i><span data-t="tNight"></span></button>
   <button data-p="emps"><i>👥</i><span data-t="tEmps"></span></button>
   <button data-p="rep"><i>📊</i><span data-t="tRep"></span></button>
   <button data-p="set"><i>⚙️</i><span data-t="tSet"></span></button>
@@ -187,11 +187,11 @@ body.locked .page,body.locked .tabs,body.locked .modal{visibility:hidden}
 // ======================= اللغة =======================
 const I18N = {
   ar: {
-    tNight: "الليلة", tEmps: "الموظفون", tRep: "التقارير", tSet: "الإعدادات",
-    nightOf: "شفت ليلة", present: "حاضر", absentLeave: "غائب / إجازة", vouchers: "فوجرات",
+    tNight: "الشفت", tEmps: "الموظفون", tRep: "التقارير", tSet: "الإعدادات",
+    nightOf: "الشفت المسائي", present: "حاضر", absentLeave: "غائب / إجازة", vouchers: "فوجرات",
     st_p: "حاضر", st_l: "متأخر", st_v: "إجازة", st_a: "غائب", st_k: "مريض",
-    w_vou: "فوجرات", w_aud: "تدقيق", w_wgt: "أوزان", post: "الموقع الليلة", paper: "ورقة الشغل",
-    nightNotes: "ملاحظات الليلة", nightReport: "📤 تقرير الليلة",
+    w_vou: "فوجرات", w_aud: "تدقيق", w_wgt: "أوزان", post: "موقع الشفت", paper: "ورقة الشغل",
+    nightNotes: "ملاحظات الشفت", nightReport: "📤 تقرير الشفت (نص)",
     noEmps: "لا يوجد موظفون بعد.<br>أضِفهم من تبويب «الموظفون».",
     employees: "الموظفون", empCount: "عدد الموظفين: ", search: "بحث بالاسم…",
     addEmp: "موظف جديد", editEmp: "تعديل الموظف", name: "الاسم الكامل", role: "الوظيفة", phone: "رقم الهاتف",
@@ -199,15 +199,15 @@ const I18N = {
     takePhoto: "📷 التقاط صورة", fromGallery: "🖼️ من المعرض", save: "حفظ", cancel: "إلغاء", del: "حذف الموظف",
     inactive: "موظف غير فعّال (منقول/مستقيل)", confirmDel: "هل تريد حذف هذا الموظف وكل سجلاته؟",
     roles: { issue: "إصدار الفوجرات", audit: "حوضيات", wIn: "ميزان الدخول", wOut: "ميزان الخروج", other: "أخرى" },
-    thisMonth: "هذا الشهر", nights: "ليالٍ", log: "السجل", addNote: "＋ إضافة ملاحظة",
+    thisMonth: "هذا الشهر", nights: "شفتات", log: "السجل", addNote: "＋ إضافة ملاحظة",
     nk_note: "ملاحظة", nk_warn: "إنذار", nk_err: "خطأ", nk_thx: "شكر", noteText: "نص الملاحظة",
     noNotes: "لا توجد ملاحظات", info: "المعلومات", call: "📞 اتصال",
     reports: "التقارير", monthOf: "شهر", emp: "الموظف", shareReport: "📤 مشاركة التقرير", noData: "لا توجد بيانات لهذا الشهر",
     settings: "الإعدادات", language: "اللغة", cycleStart: "أول يوم في وجبتك الحالية", cycleLen: "طول الوجبة (أيام)",
     pdfSave: "⬆️ حفظ / مشاركة", pdfZoom: "اضغط على الصفحة للتكبير",
-    pdfNight: "📄 تقرير الليلة PDF", pdfMonth: "📄 تقرير الشهر PDF (كل الموظفين)", pdfEmp: "📄 تقرير الموظف لهذا الشهر PDF", making: "جارٍ تجهيز التقرير…",
+    pdfNight: "📄 تقرير الشفت PDF", pdfMonth: "📄 تقرير الشهر PDF (كل الموظفين)", pdfEmp: "📄 تقرير الموظف لهذا الشهر PDF", making: "جارٍ تجهيز التقرير…",
     supName: "اسم المشرف (يظهر في التقارير)", siteName: "اسم الجهة / الموقع (يظهر في التقارير)", defSite: "إدخال المعلومات",
-    p_night: "تقرير شفت ليلي", p_month: "التقرير الشهري للموظفين", p_emp: "التقرير الشهري للموظف", p_sup: "المشرف", p_sign: "توقيع المشرف", p_date: "التاريخ",
+    p_night: "تقرير الشفت المسائي", p_month: "التقرير الشهري للموظفين", p_emp: "التقرير الشهري للموظف", p_sup: "المشرف", p_sign: "توقيع المشرف", p_date: "التاريخ",
     p_status: "الحالة", p_day: "اليوم", p_made: "أُعِدّ في", p_page: "صفحة", p_summary: "الملخّص", p_details: "التفاصيل اليومية", p_none: "لا توجد سجلات في هذا الشهر",
     p_hours: "وقت الشفت", p_count: "عدد الموظفين", p_absent: "الغائبون",
     shiftHours: "وقت الشفت", pin: "رمز القفل (اختياري)", pinPh: "اتركه فارغًا بلا قفل",
@@ -217,15 +217,15 @@ const I18N = {
     cycOn: (d, n, end) => `اليوم <b>${d}</b> من <b>${n}</b> في وجبتك · تنتهي ${end}`,
     cycOff: (start) => `أنت في الاستراحة · وجبتك القادمة تبدأ ${start}`,
     cycNone: "حدّد أول يوم في وجبتك من الإعدادات لمتابعة الوجبات.",
-    nameReq: "اكتب الاسم", rep_title: "تقرير شفت ليلة", rep_att: "الحضور", rep_work: "الشغل", rep_total: "المجموع", rep_notes: "ملاحظات",
+    nameReq: "اكتب الاسم", rep_title: "تقرير الشفت المسائي", rep_att: "الحضور", rep_work: "الشغل", rep_total: "المجموع", rep_notes: "ملاحظات",
     m_title: "تقرير شهر", col_p: "حضور", col_a: "غياب", col_v: "إجازة", col_l: "تأخير",
   },
   en: {
-    tNight: "Tonight", tEmps: "Staff", tRep: "Reports", tSet: "Settings",
-    nightOf: "Night shift", present: "Present", absentLeave: "Absent / Leave", vouchers: "Vouchers",
+    tNight: "Shift", tEmps: "Staff", tRep: "Reports", tSet: "Settings",
+    nightOf: "Evening shift", present: "Present", absentLeave: "Absent / Leave", vouchers: "Vouchers",
     st_p: "Present", st_l: "Late", st_v: "Leave", st_a: "Absent", st_k: "Sick",
-    w_vou: "Vouchers", w_aud: "Audited", w_wgt: "Weighings", post: "Post tonight", paper: "Work sheet",
-    nightNotes: "Night notes", nightReport: "📤 Night report",
+    w_vou: "Vouchers", w_aud: "Audited", w_wgt: "Weighings", post: "Shift post", paper: "Work sheet",
+    nightNotes: "Shift notes", nightReport: "📤 Shift report (text)",
     noEmps: "No staff yet.<br>Add them from the “Staff” tab.",
     employees: "Staff", empCount: "Staff count: ", search: "Search by name…",
     addEmp: "New employee", editEmp: "Edit employee", name: "Full name", role: "Role", phone: "Phone",
@@ -233,15 +233,15 @@ const I18N = {
     takePhoto: "📷 Take photo", fromGallery: "🖼️ From gallery", save: "Save", cancel: "Cancel", del: "Delete employee",
     inactive: "Inactive (transferred / resigned)", confirmDel: "Delete this employee and all their records?",
     roles: { issue: "Voucher issuing", audit: "Tankers", wIn: "Entry scale", wOut: "Exit scale", other: "Other" },
-    thisMonth: "This month", nights: "nights", log: "Log", addNote: "＋ Add note",
+    thisMonth: "This month", nights: "shifts", log: "Log", addNote: "＋ Add note",
     nk_note: "Note", nk_warn: "Warning", nk_err: "Mistake", nk_thx: "Thanks", noteText: "Note text",
     noNotes: "No notes", info: "Info", call: "📞 Call",
     reports: "Reports", monthOf: "Month", emp: "Employee", shareReport: "📤 Share report", noData: "No data for this month",
     settings: "Settings", language: "Language", cycleStart: "First day of your current rotation", cycleLen: "Rotation length (days)",
     pdfSave: "⬆️ Save / Share", pdfZoom: "Tap a page to zoom",
-    pdfNight: "📄 Night report PDF", pdfMonth: "📄 Monthly PDF (all staff)", pdfEmp: "📄 This month’s PDF", making: "Preparing report…",
+    pdfNight: "📄 Shift report PDF", pdfMonth: "📄 Monthly PDF (all staff)", pdfEmp: "📄 This month’s PDF", making: "Preparing report…",
     supName: "Supervisor name (shown in reports)", siteName: "Site / department (shown in reports)", defSite: "Data Entry",
-    p_night: "Night shift report", p_month: "Monthly staff report", p_emp: "Employee monthly report", p_sup: "Supervisor", p_sign: "Supervisor signature", p_date: "Date",
+    p_night: "Evening shift report", p_month: "Monthly staff report", p_emp: "Employee monthly report", p_sup: "Supervisor", p_sign: "Supervisor signature", p_date: "Date",
     p_status: "Status", p_day: "Day", p_made: "Generated", p_page: "Page", p_summary: "Summary", p_details: "Daily details", p_none: "No records this month",
     p_hours: "Shift hours", p_count: "Staff", p_absent: "Absent",
     shiftHours: "Shift hours", pin: "Lock PIN (optional)", pinPh: "Leave empty for no lock",
@@ -251,7 +251,7 @@ const I18N = {
     cycOn: (d, n, end) => `Day <b>${d}</b> of <b>${n}</b> in your rotation · ends ${end}`,
     cycOff: (start) => `You are off · next rotation starts ${start}`,
     cycNone: "Set the first day of your rotation in Settings to track rotations.",
-    nameReq: "Enter the name", rep_title: "Night shift report", rep_att: "Attendance", rep_work: "Work", rep_total: "Total", rep_notes: "Notes",
+    nameReq: "Enter the name", rep_title: "Evening shift report", rep_att: "Attendance", rep_work: "Work", rep_total: "Total", rep_notes: "Notes",
     m_title: "Monthly report", col_p: "Pres.", col_a: "Abs.", col_v: "Leave", col_l: "Late",
   },
 };
@@ -343,7 +343,7 @@ async function renderNight() {
   if (!night || night.date !== nDate) { clearTimeout(saveT); if (night && pendingSave) await put("nights", night); night = await loadNight(nDate); }
   const emps = (await all("emps")).filter((e) => e.active !== false).sort((a, b) => a.name.localeCompare(b.name, "ar"));
   $("nTitle").textContent = L.nightOf + " " + fmtD(nDate);
-  $("nSub").textContent = (nDate === shiftDate() ? (SET.lang === "ar" ? "الليلة · " : "Tonight · ") : "") + SET.hours;
+  $("nSub").textContent = (nDate === shiftDate() ? (SET.lang === "ar" ? "اليوم · " : "Today · ") : "") + SET.hours;
   $("cyc").innerHTML = cycleHtml();
   $("nNote").value = night.note || "";
   if (!emps.length) { $("nList").innerHTML = `<div class="empty">${L.noEmps}</div>`; stats(emps); return; }
