@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ZAR Shift">
+<meta name="theme-color" content="#0b1120">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<title>ZAR Shift</title>
+<style>
+:root{--bg:#0b1120;--card:#111a2e;--card2:#16223b;--line:#23314f;--txt:#e8edf7;--mut:#93a0b8;--acc:#22c55e;--warn:#f59e0b;--err:#ef4444;--blue:#38bdf8;--pur:#a78bfa;
+  --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:-apple-system,"SF Arabic","Segoe UI",Tahoma,sans-serif;overscroll-behavior:none}
+body{overflow:hidden;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea,select{font:inherit;color:var(--txt);-webkit-user-select:text;user-select:text}
+.page{position:fixed;inset:0 0 calc(var(--sb) + 64px) 0;overflow-y:auto;padding:calc(var(--st) + 14px) 16px 24px;display:none}
+.page.on{display:block}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px}
+.top h1{font-size:22px;font-weight:800}
+.top small{display:block;color:var(--mut);font-size:13px;font-weight:600;margin-top:3px}
+.ib{width:40px;height:40px;border-radius:50%;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;font-size:18px;flex:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.stat b{display:block;font-size:24px;font-weight:800}
+.stat span{color:var(--mut);font-size:12px}
+.cyc{background:linear-gradient(135deg,#1e1b4b,#172554);border:1px solid #3730a3;border-radius:16px;padding:12px 14px;margin-bottom:12px;font-size:14px;line-height:1.7}
+.cyc b{color:#c4b5fd}
+.sec{color:var(--mut);font-size:13px;font-weight:700;margin:16px 4px 8px}
+.emp{display:flex;align-items:center;gap:12px}
+.av{width:46px;height:46px;border-radius:50%;background:#1e293b;display:grid;place-items:center;font-weight:800;font-size:17px;overflow:hidden;flex:none;border:1px solid var(--line)}
+.av img{width:100%;height:100%;object-fit:cover}
+.emp .nm{flex:1;min-width:0}
+.emp .nm b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.emp .nm span{color:var(--mut);font-size:12.5px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{padding:7px 12px;border-radius:999px;background:#1e293b;border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--mut)}
+.chip.on.p{background:#14532d;border-color:#16a34a;color:#bbf7d0}
+.chip.on.l{background:#78350f;border-color:#d97706;color:#fde68a}
+.chip.on.v{background:#1e3a8a;border-color:#3b82f6;color:#bfdbfe}
+.chip.on.a{background:#7f1d1d;border-color:#dc2626;color:#fecaca}
+.chip.on.k{background:#3b0764;border-color:#9333ea;color:#e9d5ff}
+.work{display:none;margin-top:10px;gap:8px;grid-template-columns:1fr 1fr 1fr}
+.work.on{display:grid}
+.work label{font-size:11.5px;color:var(--mut);display:block;margin-bottom:4px;text-align:center}
+.work input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 4px;text-align:center;font-size:17px;font-weight:800;direction:ltr}
+.wrow{display:none;gap:8px;margin-top:8px;align-items:center}
+.wrow.on{display:flex}
+.wrow select,.wrow input{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:14px;min-width:0}
+.pp{width:44px;height:40px;border-radius:10px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;flex:none;font-size:17px}
+.pp img{width:100%;height:100%;object-fit:cover}
+.btn{width:100%;padding:16px;border-radius:16px;font-size:17px;font-weight:800;background:var(--blue);color:#082f49;margin-top:6px}
+.btn.g{background:var(--acc);color:#052e16}
+.btn.s{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btn.r{background:transparent;color:var(--err);font-size:14px;font-weight:700}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:13px;color:var(--mut);font-weight:700;margin:0 4px 6px}
+.fld input,.fld select,.fld textarea{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;font-size:16px;outline:none}
+.fld textarea{min-height:80px;resize:none;line-height:1.6}
+.fld input:focus,.fld textarea:focus{border-color:var(--blue)}
+.tabs{position:fixed;left:0;right:0;bottom:0;height:calc(var(--sb) + 64px);padding-bottom:var(--sb);background:#0d1526f2;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);z-index:5;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;color:var(--mut);font-weight:700}
+.tabs button i{font-style:normal;font-size:21px;filter:grayscale(1);opacity:.7}
+.tabs button.on{color:var(--blue)}
+.tabs button.on i{filter:none;opacity:1}
+.modal{position:fixed;inset:0;background:var(--bg);z-index:10;display:none;overflow-y:auto;padding:calc(var(--st) + 14px) 16px calc(var(--sb) + 24px)}
+.modal.on{display:block}
+.note{border-inline-start:4px solid var(--line);padding:8px 12px;margin-bottom:8px;background:var(--card);border-radius:10px;font-size:14px;line-height:1.6}
+.note small{display:block;color:var(--mut);font-size:12px}
+.note.warn{border-color:var(--warn)}.note.err{border-color:var(--err)}.note.thx{border-color:var(--acc)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14.5px}
+.kv span{color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:center}
+th{color:var(--mut);font-weight:700;font-size:12px}
+td:first-child,th:first-child{text-align:start}
+.empty{color:var(--mut);text-align:center;padding:40px 10px;line-height:1.8}
+.toast{position:fixed;left:50%;bottom:calc(var(--sb) + 84px);transform:translateX(-50%);background:#111827ee;border:1px solid #334155;padding:11px 18px;border-radius:14px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;max-width:88vw;text-align:center}
+.toast.on{opacity:1}
+.lock{position:fixed;inset:0;background:var(--bg);z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.lock.on{display:flex}
+.lock input{width:200px;text-align:center;font-size:30px;letter-spacing:12px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;direction:ltr}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;padding:9px;border-radius:9px;font-size:14px;font-weight:700;color:var(--mut)}
+.seg button.on{background:var(--card2);color:var(--txt)}
+.viewer{position:fixed;inset:0;background:#000e;z-index:40;display:none;align-items:center;justify-content:center}
+.viewer.on{display:flex}
+.viewer img{max-width:100%;max-height:100%}
+</style>
+</head>
+<body>
+
+<!-- قفل -->
+<div class="lock" id="lock">
+  <img src="icons/icon-180.png" style="width:72px;height:72px;border-radius:18px" alt="">
+  <div id="lockT" style="font-weight:700"></div>
+  <input id="lockIn" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
+</div>
+
+<!-- الليلة -->
+<section class="page on" id="p-night">
+  <div class="top">
+    <div><h1 id="nTitle"></h1><small id="nSub"></small></div>
+    <div style="display:flex;gap:8px"><button class="ib" id="nPrev">‹</button><button class="ib" id="nNext">›</button></div>
+  </div>
+  <div class="cyc" id="cyc"></div>
+  <div class="stats">
+    <div class="stat"><b id="sPres">0</b><span data-t="present"></span></div>
+    <div class="stat"><b id="sAbs">0</b><span data-t="absentLeave"></span></div>
+    <div class="stat"><b id="sVou">0</b><span data-t="vouchers"></span></div>
+  </div>
+  <div id="nList"></div>
+  <div class="fld" style="margin-top:6px"><label data-t="nightNotes"></label><textarea id="nNote"></textarea></div>
+  <button class="btn" id="nReport" data-t="nightReport"></button>
+</section>
+
+<!-- الموظفون -->
+<section class="page" id="p-emps">
+  <div class="top"><div><h1 data-t="employees"></h1><small id="eCount"></small></div><button class="ib" id="eAdd" style="background:var(--blue);color:#082f49;font-weight:900">＋</button></div>
+  <div class="fld"><input id="eSearch" data-ph="search"></div>
+  <div id="eList"></div>
+</section>
+
+<!-- التقارير -->
+<section class="page" id="p-rep">
+  <div class="top"><div><h1 data-t="reports"></h1><small id="rSub"></small></div>
+    <div style="display:flex;gap:8px"><button class="ib" id="rPrev">‹</button><button class="ib" id="rNext">›</button></div></div>
+  <div class="card" style="padding:6px 8px;overflow-x:auto"><table id="rTable"></table></div>
+  <button class="btn" id="rShare" data-t="shareReport"></button>
+</section>
+
+<!-- الإعدادات -->
+<section class="page" id="p-set">
+  <div class="top"><h1 data-t="settings"></h1></div>
+  <div class="fld"><label data-t="language"></label><div class="seg" id="langSeg"><button data-l="ar">العربية</button><button data-l="en">English</button></div></div>
+  <div class="fld"><label data-t="cycleStart"></label><input type="date" id="sCycle" style="direction:ltr"></div>
+  <div class="fld"><label data-t="cycleLen"></label><input type="number" id="sLen" inputmode="numeric" style="direction:ltr"></div>
+  <div class="fld"><label data-t="shiftHours"></label><input id="sHours" style="direction:ltr"></div>
+  <div class="fld"><label data-t="pin"></label><input id="sPin" type="password" inputmode="numeric" maxlength="8" style="direction:ltr" data-ph="pinPh"></div>
+  <button class="btn g" id="sSave" data-t="save"></button>
+  <div class="sec" data-t="backup"></div>
+  <p style="color:var(--mut);font-size:13px;line-height:1.7;margin:0 4px 10px" data-t="backupHint"></p>
+  <button class="btn s" id="sExport" data-t="export"></button>
+  <button class="btn s" id="sImport" data-t="import"></button>
+  <input type="file" id="impFile" accept=".json,application/json" hidden>
+  <div style="text-align:center;color:#475569;font-size:12px;margin-top:22px">ZAR Shift · v1</div>
+</section>
+
+<!-- شريط التبويبات -->
+<nav class="tabs" id="tabs">
+  <button data-p="night" class="on"><i>🌙</i><span data-t="tNight"></span></button>
+  <button data-p="emps"><i>👥</i><span data-t="tEmps"></span></button>
+  <button data-p="rep"><i>📊</i><span data-t="tRep"></span></button>
+  <button data-p="set"><i>⚙️</i><span data-t="tSet"></span></button>
+</nav>
+
+<!-- نافذة موظف (عرض) -->
+<section class="modal" id="m-emp"></section>
+<!-- نافذة موظف (تعديل) -->
+<section class="modal" id="m-edit"></section>
+
+<div class="viewer" id="viewer"><img id="viewImg" alt=""></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="camFile" accept="image/*" capture="environment" hidden>
+<input type="file" id="galFile" accept="image/*" hidden>
+
+<script>
+"use strict";
+// ======================= اللغة =======================
+const I18N = {
+  ar: {
+    tNight: "الليلة", tEmps: "الموظفون", tRep: "التقارير", tSet: "الإعدادات",
+    nightOf: "شفت ليلة", present: "حاضر", absentLeave: "غائب / إجازة", vouchers: "فوجرات",
+    st_p: "حاضر", st_l: "متأخر", st_v: "إجازة", st_a: "غائب", st_k: "مريض",
+    w_vou: "فوجرات", w_aud: "تدقيق", w_wgt: "أوزان", post: "الموقع الليلة", paper: "ورقة الشغل",
+    nightNotes: "ملاحظات الليلة", nightReport: "📤 تقرير الليلة",
+    noEmps: "لا يوجد موظفون بعد.<br>أضِفهم من تبويب «الموظفون».",
+    employees: "الموظفون", empCount: "عدد الموظفين: ", search: "بحث بالاسم…",
+    addEmp: "موظف جديد", editEmp: "تعديل الموظف", name: "الاسم الكامل", role: "الوظيفة", phone: "رقم الهاتف",
+    idno: "رقم البطاقة الوطنية", startDate: "تاريخ المباشرة", notes: "ملاحظات", photo: "الصورة",
+    takePhoto: "📷 التقاط صورة", fromGallery: "🖼️ من المعرض", save: "حفظ", cancel: "إلغاء", del: "حذف الموظف",
+    inactive: "موظف غير فعّال (منقول/مستقيل)", confirmDel: "هل تريد حذف هذا الموظف وكل سجلاته؟",
+    roles: { issue: "إصدار الفوجرات", audit: "تدقيق", wIn: "ميزان الدخول", wOut: "ميزان الخروج", other: "أخرى" },
+    thisMonth: "هذا الشهر", nights: "ليالٍ", log: "السجل", addNote: "＋ إضافة ملاحظة",
+    nk_note: "ملاحظة", nk_warn: "إنذار", nk_err: "خطأ", nk_thx: "شكر", noteText: "نص الملاحظة",
+    noNotes: "لا توجد ملاحظات", info: "المعلومات", call: "📞 اتصال",
+    reports: "التقارير", monthOf: "شهر", emp: "الموظف", shareReport: "📤 مشاركة التقرير", noData: "لا توجد بيانات لهذا الشهر",
+    settings: "الإعدادات", language: "اللغة", cycleStart: "أول يوم في وجبتك الحالية", cycleLen: "طول الوجبة (أيام)",
+    shiftHours: "وقت الشفت", pin: "رمز القفل (اختياري)", pinPh: "اتركه فارغًا بلا قفل",
+    backup: "النسخ الاحتياطي", backupHint: "كل المعلومات محفوظة على هذا الجهاز فقط. صدّر نسخة احتياطية بين حين وآخر واحفظها في الملفات.",
+    export: "⬇️ تصدير نسخة احتياطية", import: "⬆️ استيراد نسخة احتياطية", importOk: "✓ تمّ الاستيراد", importConfirm: "سيستبدل الاستيراد كل البيانات الحالية. متابعة؟",
+    saved: "✓ تمّ الحفظ", enterPin: "أدخِل رمز القفل", wrongPin: "رمز غير صحيح",
+    cycOn: (d, n, end) => `اليوم <b>${d}</b> من <b>${n}</b> في وجبتك · تنتهي ${end}`,
+    cycOff: (start) => `أنت في الاستراحة · وجبتك القادمة تبدأ ${start}`,
+    cycNone: "حدّد أول يوم في وجبتك من الإعدادات لمتابعة الوجبات.",
+    nameReq: "اكتب الاسم", rep_title: "تقرير شفت ليلة", rep_att: "الحضور", rep_work: "الشغل", rep_total: "المجموع", rep_notes: "ملاحظات",
+    m_title: "تقرير شهر", col_p: "حضور", col_a: "غياب", col_v: "إجازة", col_l: "تأخير",
+  },
+  en: {
+    tNight: "Tonight", tEmps: "Staff", tRep: "Reports", tSet: "Settings",
+    nightOf: "Night shift", present: "Present", absentLeave: "Absent / Leave", vouchers: "Vouchers",
+    st_p: "Present", st_l: "Late", st_v: "Leave", st_a: "Absent", st_k: "Sick",
+    w_vou: "Vouchers", w_aud: "Audited", w_wgt: "Weighings", post: "Post tonight", paper: "Work sheet",
+    nightNotes: "Night notes", nightReport: "📤 Night report",
+    noEmps: "No staff yet.<br>Add them from the “Staff” tab.",
+    employees: "Staff", empCount: "Staff count: ", search: "Search by name…",
+    addEmp: "New employee", editEmp: "Edit employee", name: "Full name", role: "Role", phone: "Phone",
+    idno: "National ID no.", startDate: "Start date", notes: "Notes", photo: "Photo",
+    takePhoto: "📷 Take photo", fromGallery: "🖼️ From gallery", save: "Save", cancel: "Cancel", del: "Delete employee",
+    inactive: "Inactive (transferred / resigned)", confirmDel: "Delete this employee and all their records?",
+    roles: { issue: "Voucher issuing", audit: "Audit", wIn: "Entry scale", wOut: "Exit scale", other: "Other" },
+    thisMonth: "This month", nights: "nights", log: "Log", addNote: "＋ Add note",
+    nk_note: "Note", nk_warn: "Warning", nk_err: "Mistake", nk_thx: "Thanks", noteText: "Note text",
+    noNotes: "No notes", info: "Info", call: "📞 Call",
+    reports: "Reports", monthOf: "Month", emp: "Employee", shareReport: "📤 Share report", noData: "No data for this month",
+    settings: "Settings", language: "Language", cycleStart: "First day of your current rotation", cycleLen: "Rotation length (days)",
+    shiftHours: "Shift hours", pin: "Lock PIN (optional)", pinPh: "Leave empty for no lock",
+    backup: "Backup", backupHint: "All data is stored on this device only. Export a backup now and then and keep it in Files.",
+    export: "⬇️ Export backup", import: "⬆️ Import backup", importOk: "✓ Imported", importConfirm: "Importing replaces all current data. Continue?",
+    saved: "✓ Saved", enterPin: "Enter PIN", wrongPin: "Wrong PIN",
+    cycOn: (d, n, end) => `Day <b>${d}</b> of <b>${n}</b> in your rotation · ends ${end}`,
+    cycOff: (start) => `You are off · next rotation starts ${start}`,
+    cycNone: "Set the first day of your rotation in Settings to track rotations.",
+    nameReq: "Enter the name", rep_title: "Night shift report", rep_att: "Attendance", rep_work: "Work", rep_total: "Total", rep_notes: "Notes",
+    m_title: "Monthly report", col_p: "Pres.", col_a: "Abs.", col_v: "Leave", col_l: "Late",
+  },
+};
+const SETKEY = "zarshift.set";
+const SET = Object.assign({ lang: "ar", cycle: "", len: 15, hours: "18:00 – 06:00", pin: "" }, JSON.parse(localStorage.getItem(SETKEY) || "{}"));
+const saveSet = () => localStorage.setItem(SETKEY, JSON.stringify(SET));
+let L = I18N[SET.lang];
+const loc = () => SET.lang === "ar" ? "ar-IQ-u-nu-latn" : "en-GB";
+function applyLang() {
+  L = I18N[SET.lang];
+  document.documentElement.lang = SET.lang; document.documentElement.dir = SET.lang === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = L[e.dataset.t]; });
+  document.querySelectorAll("[data-ph]").forEach((e) => { e.placeholder = L[e.dataset.ph]; });
+  const ar = SET.lang === "ar"; ["nPrev", "rPrev"].forEach((i) => ($(i).textContent = ar ? "›" : "‹")); ["nNext", "rNext"].forEach((i) => ($(i).textContent = ar ? "‹" : "›"));
+  document.querySelectorAll("#langSeg button").forEach((b) => b.classList.toggle("on", b.dataset.l === SET.lang));
+}
+
+// ======================= التخزين (IndexedDB) =======================
+let DB;
+function openDB() {
+  return new Promise((ok, no) => {
+    const r = indexedDB.open("zarshift", 1);
+    r.onupgradeneeded = () => { const d = r.result;
+      d.createObjectStore("emps", { keyPath: "id" }); d.createObjectStore("nights", { keyPath: "date" });
+      d.createObjectStore("notes", { keyPath: "id" }); d.createObjectStore("blobs", { keyPath: "id" }); };
+    r.onsuccess = () => ok(DB = r.result); r.onerror = () => no(r.error);
+  });
+}
+const tx = (st, mode, fn) => new Promise((ok, no) => { const t = DB.transaction(st, mode); const res = fn(t.objectStore(st)); t.oncomplete = () => ok(res && res.result !== undefined ? res.result : res); t.onerror = () => no(t.error); });
+const all = (st) => new Promise((ok, no) => { const r = DB.transaction(st).objectStore(st).getAll(); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+const get = (st, k) => new Promise((ok, no) => { const r = DB.transaction(st).objectStore(st).get(k); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+const put = (st, v) => tx(st, "readwrite", (s) => { s.put(v); });
+const del = (st, k) => tx(st, "readwrite", (s) => { s.delete(k); });
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+// ======================= أدوات =======================
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let toastT; function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove("on"), 2000); }
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const parseD = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = parseD(s); d.setDate(d.getDate() + n); return ymd(d); };
+const fmtD = (s, o) => parseD(s).toLocaleDateString(loc(), o || { weekday: "long", day: "numeric", month: "numeric" });
+const shiftDate = () => { const d = new Date(); if (d.getHours() < 12) d.setDate(d.getDate() - 1); return ymd(d); };   // الشفت الليلي يبدأ بالمساء
+const initials = (n) => (n || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("");
+const urls = {};
+async function blobURL(id) { if (!id) return ""; if (urls[id]) return urls[id]; const b = await get("blobs", id); return b ? (urls[id] = URL.createObjectURL(b.blob)) : ""; }
+function shrink(file, max = 1400) {
+  return new Promise((ok) => { const img = new Image(); img.onload = () => { const s = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement("canvas"); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); c.toBlob(ok, "image/jpeg", 0.82); };
+    img.src = URL.createObjectURL(file); });
+}
+let pickCb = null;
+function pickImage(cam, cb) { pickCb = cb; const f = $(cam ? "camFile" : "galFile"); f.value = ""; f.click(); }
+["camFile", "galFile"].forEach((id) => $(id).addEventListener("change", async (e) => {
+  const f = e.target.files[0]; if (!f || !pickCb) return; const blob = await shrink(f); const bid = uid();
+  await put("blobs", { id: bid, blob }); const cb = pickCb; pickCb = null; cb(bid);
+}));
+async function viewImage(id) { $("viewImg").src = await blobURL(id); $("viewer").classList.add("on"); }
+$("viewer").onclick = () => $("viewer").classList.remove("on");
+async function share(text, title) {
+  try { if (navigator.share) { await navigator.share({ text, title }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(text); toast("✓ " + (SET.lang === "ar" ? "تمّ النسخ" : "Copied")); } catch (e) {}
+}
+
+// ======================= التبويبات =======================
+let curPage = "night";
+function go(p) { curPage = p; document.querySelectorAll(".page").forEach((s) => s.classList.toggle("on", s.id === "p-" + p));
+  document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.p === p)); render(); }
+$("tabs").onclick = (e) => { const b = e.target.closest("button"); if (b) go(b.dataset.p); };
+function render() { if (curPage === "night") renderNight(); if (curPage === "emps") renderEmps(); if (curPage === "rep") renderRep(); if (curPage === "set") renderSet(); }
+
+// ======================= الليلة =======================
+let nDate = shiftDate(), night = null, saveT;
+const STS = ["p", "l", "v", "k", "a"];
+async function loadNight(d) { return (await get("nights", d)) || { date: d, e: {}, note: "" }; }
+let pendingSave = false;
+function saveNight() { pendingSave = true; clearTimeout(saveT); const n = night; saveT = setTimeout(() => { pendingSave = false; put("nights", n); }, 300); }
+function cycleHtml() {
+  if (!SET.cycle) return L.cycNone;
+  const n = +SET.len || 15, diff = Math.round((parseD(nDate) - parseD(SET.cycle)) / 864e5), per = n * 2;
+  const pos = ((diff % per) + per) % per;
+  if (pos < n) return L.cycOn(pos + 1, n, fmtD(addDays(nDate, n - pos - 1), { day: "numeric", month: "numeric" }));
+  return L.cycOff(fmtD(addDays(nDate, per - pos), { weekday: "long", day: "numeric", month: "numeric" }));
+}
+async function renderNight() {
+  if (!night || night.date !== nDate) { clearTimeout(saveT); if (night && pendingSave) await put("nights", night); night = await loadNight(nDate); }
+  const emps = (await all("emps")).filter((e) => e.active !== false).sort((a, b) => a.name.localeCompare(b.name, "ar"));
+  $("nTitle").textContent = L.nightOf + " " + fmtD(nDate);
+  $("nSub").textContent = (nDate === shiftDate() ? (SET.lang === "ar" ? "الليلة · " : "Tonight · ") : "") + SET.hours;
+  $("cyc").innerHTML = cycleHtml();
+  $("nNote").value = night.note || "";
+  if (!emps.length) { $("nList").innerHTML = `<div class="empty">${L.noEmps}</div>`; stats(emps); return; }
+  const html = [];
+  for (const e of emps) {
+    const r = night.e[e.id] || {}, av = e.photo ? `<img src="${await blobURL(e.photo)}">` : esc(initials(e.name));
+    const pp = r.paper ? `<img src="${await blobURL(r.paper)}">` : "📄";
+    const working = r.st === "p" || r.st === "l";
+    html.push(`<div class="card" data-e="${e.id}">
+      <div class="emp"><div class="av">${av}</div><div class="nm"><b>${esc(e.name)}</b><span>${esc(L.roles[e.role] || e.role || "")}</span></div></div>
+      <div class="chips">${STS.map((s) => `<button class="chip ${s} ${r.st === s ? "on" : ""}" data-st="${s}">${L["st_" + s]}</button>`).join("")}</div>
+      <div class="wrow ${working ? "on" : ""}"><select data-f="post"><option value="">${L.post}</option>${Object.keys(L.roles).map((k) => `<option value="${k}" ${(r.post || "") === k ? "selected" : ""}>${L.roles[k]}</option>`).join("")}</select>
+        <button class="pp" data-paper="1" title="${L.paper}">${pp}</button></div>
+      <div class="work ${working ? "on" : ""}">
+        <div><label>${L.w_vou}</label><input data-f="vou" inputmode="numeric" value="${r.vou ?? ""}"></div>
+        <div><label>${L.w_aud}</label><input data-f="aud" inputmode="numeric" value="${r.aud ?? ""}"></div>
+        <div><label>${L.w_wgt}</label><input data-f="wgt" inputmode="numeric" value="${r.wgt ?? ""}"></div>
+      </div></div>`);
+  }
+  $("nList").innerHTML = html.join("");
+  stats(emps);
+}
+function stats(emps) {
+  const v = Object.entries(night.e).filter(([id]) => emps.some((e) => e.id === id)).map(([, r]) => r);
+  $("sPres").textContent = v.filter((r) => r.st === "p" || r.st === "l").length + "/" + emps.length;
+  $("sAbs").textContent = v.filter((r) => r.st === "a" || r.st === "v" || r.st === "k").length;
+  $("sVou").textContent = v.reduce((s, r) => s + (+r.vou || 0), 0);
+}
+$("nList").addEventListener("click", (ev) => {
+  const card = ev.target.closest("[data-e]"); if (!card) return; const id = card.dataset.e;
+  const r = night.e[id] = night.e[id] || {};
+  const ch = ev.target.closest("[data-st]");
+  if (ch) { r.st = r.st === ch.dataset.st ? "" : ch.dataset.st; saveNight(); renderNight(); return; }
+  if (ev.target.closest("[data-paper]")) {
+    if (r.paper) { viewImage(r.paper); return; }
+    pickImage(true, (bid) => { r.paper = bid; saveNight(); renderNight(); });
+  }
+});
+$("nList").addEventListener("input", (ev) => {
+  const f = ev.target.dataset.f; if (!f) return; const id = ev.target.closest("[data-e]").dataset.e;
+  const r = night.e[id] = night.e[id] || {};
+  r[f] = f === "post" ? ev.target.value : ev.target.value.replace(/[^\d]/g, ""); if (f !== "post") ev.target.value = r[f];
+  saveNight(); all("emps").then((e) => stats(e.filter((x) => x.active !== false)));
+});
+$("nList").addEventListener("change", (ev) => { if (ev.target.dataset.f === "post") ev.target.dispatchEvent(new Event("input", { bubbles: true })); });
+$("nNote").addEventListener("input", () => { night.note = $("nNote").value; saveNight(); });
+$("nPrev").onclick = () => { nDate = addDays(nDate, -1); renderNight(); };
+$("nNext").onclick = () => { nDate = addDays(nDate, 1); renderNight(); };
+$("nReport").onclick = async () => {
+  const emps = (await all("emps")).filter((e) => e.active !== false);
+  const lines = [`${L.rep_title} ${fmtD(nDate, { weekday: "long", year: "numeric", month: "numeric", day: "numeric" })}`, ""];
+  const by = {}; STS.forEach((s) => (by[s] = []));
+  emps.forEach((e) => { const r = night.e[e.id]; if (r && r.st) by[r.st].push({ e, r }); });
+  lines.push("— " + L.rep_att + " —");
+  STS.forEach((s) => { if (by[s].length) lines.push(`${L["st_" + s]} (${by[s].length}): ${by[s].map((x) => x.e.name).join("، ")}`); });
+  const w = [...by.p, ...by.l].filter((x) => x.r.vou || x.r.aud || x.r.wgt);
+  if (w.length) {
+    lines.push("", "— " + L.rep_work + " —");
+    w.forEach(({ e, r }) => lines.push(`${e.name}${r.post ? " (" + L.roles[r.post] + ")" : ""}: ` +
+      [r.vou && `${L.w_vou} ${r.vou}`, r.aud && `${L.w_aud} ${r.aud}`, r.wgt && `${L.w_wgt} ${r.wgt}`].filter(Boolean).join(" · ")));
+    const t = (k) => w.reduce((s, x) => s + (+x.r[k] || 0), 0);
+    lines.push(`${L.rep_total}: ${L.w_vou} ${t("vou")} · ${L.w_aud} ${t("aud")} · ${L.w_wgt} ${t("wgt")}`);
+  }
+  if (night.note) lines.push("", "— " + L.rep_notes + " —", night.note);
+  share(lines.join("\n"), L.rep_title);
+};
+
+// ======================= الموظفون =======================
+async function renderEmps() {
+  const q = $("eSearch").value.trim();
+  const emps = (await all("emps")).sort((a, b) => (a.active === false) - (b.active === false) || a.name.localeCompare(b.name, "ar"));
+  $("eCount").textContent = L.empCount + emps.filter((e) => e.active !== false).length;
+  const list = emps.filter((e) => !q || e.name.includes(q));
+  const html = [];
+  for (const e of list) {
+    const av = e.photo ? `<img src="${await blobURL(e.photo)}">` : esc(initials(e.name));
+    html.push(`<button class="card emp" style="width:100%;text-align:start;${e.active === false ? "opacity:.5" : ""}" data-open="${e.id}">
+      <div class="av">${av}</div><div class="nm"><b>${esc(e.name)}</b><span>${esc(L.roles[e.role] || "")}${e.phone ? " · " + esc(e.phone) : ""}</span></div><span style="color:var(--mut)">${SET.lang === "ar" ? "‹" : "›"}</span></button>`);
+  }
+  $("eList").innerHTML = html.join("") || `<div class="empty">${emps.length ? "—" : L.noEmps.split("<br>")[0]}</div>`;
+}
+$("eSearch").addEventListener("input", renderEmps);
+$("eList").onclick = (ev) => { const b = ev.target.closest("[data-open]"); if (b) openEmp(b.dataset.open); };
+$("eAdd").onclick = () => editEmp(null);
+
+async function openEmp(id) {
+  const e = await get("emps", id); if (!e) return;
+  const nights = await all("nights"), notes = (await all("notes")).filter((n) => n.emp === id).sort((a, b) => b.t - a.t);
+  const mon = ymd(new Date()).slice(0, 7), cnt = { p: 0, l: 0, v: 0, k: 0, a: 0 }; let vou = 0;
+  nights.filter((n) => n.date.startsWith(mon)).forEach((n) => { const r = n.e[id]; if (r && r.st) { cnt[r.st]++; vou += +r.vou || 0; } });
+  const av = e.photo ? `<img src="${await blobURL(e.photo)}">` : esc(initials(e.name));
+  const M = $("m-emp");
+  M.innerHTML = `<div class="top"><button class="ib" id="meBack">${SET.lang === "ar" ? "→" : "←"}</button><button class="ib" id="meEdit">✎</button></div>
+    <div style="text-align:center;margin-bottom:16px"><div class="av" style="width:96px;height:96px;font-size:32px;margin:0 auto 10px" id="meAv">${av}</div>
+      <h1 style="font-size:22px">${esc(e.name)}</h1><div style="color:var(--mut);margin-top:4px">${esc(L.roles[e.role] || "")}</div></div>
+    <div class="sec">${L.thisMonth}</div>
+    <div class="stats" style="grid-template-columns:repeat(4,1fr)">
+      <div class="stat"><b>${cnt.p + cnt.l}</b><span>${L.col_p}</span></div><div class="stat"><b>${cnt.a}</b><span>${L.col_a}</span></div>
+      <div class="stat"><b>${cnt.v + cnt.k}</b><span>${L.col_v}</span></div><div class="stat"><b>${vou}</b><span>${L.w_vou}</span></div></div>
+    <div class="sec">${L.info}</div>
+    <div class="card kv">${e.phone ? `<span>${L.phone}</span><b style="direction:ltr;text-align:start">${esc(e.phone)}</b>` : ""}
+      ${e.idno ? `<span>${L.idno}</span><b style="direction:ltr;text-align:start">${esc(e.idno)}</b>` : ""}
+      ${e.start ? `<span>${L.startDate}</span><b>${fmtD(e.start, { year: "numeric", month: "numeric", day: "numeric" })}</b>` : ""}
+      ${e.notes ? `<span>${L.notes}</span><b style="font-weight:500;white-space:pre-wrap">${esc(e.notes)}</b>` : ""}</div>
+    ${e.phone ? `<a class="btn s" style="display:block;text-align:center;text-decoration:none" href="tel:${esc(e.phone.replace(/[^\d+]/g, ""))}">${L.call}</a>` : ""}
+    <div class="sec">${L.log}</div>
+    <div class="card"><div class="seg" id="nkSeg">${["note", "warn", "err", "thx"].map((k, i) => `<button data-k="${k}" class="${i ? "" : "on"}">${L["nk_" + k]}</button>`).join("")}</div>
+      <div class="fld" style="margin:10px 0 0"><textarea id="nkText" placeholder="${L.noteText}" style="min-height:60px"></textarea></div>
+      <button class="btn" id="nkAdd" style="padding:12px">${L.addNote}</button></div>
+    ${notes.length ? notes.map((n) => `<div class="note ${n.k}"><small>${L["nk_" + n.k]} · ${new Date(n.t).toLocaleString(loc(), { year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" })}</small>${esc(n.text)}</div>`).join("") : `<div class="empty" style="padding:16px">${L.noNotes}</div>`}`;
+  M.classList.add("on"); M.scrollTop = 0;
+  $("meBack").onclick = () => { M.classList.remove("on"); render(); };
+  $("meEdit").onclick = () => editEmp(id);
+  if (e.photo) $("meAv").onclick = () => viewImage(e.photo);
+  let nk = "note";
+  $("nkSeg").onclick = (ev) => { const b = ev.target.closest("button"); if (!b) return; nk = b.dataset.k; $("nkSeg").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); };
+  $("nkAdd").onclick = async () => { const t = $("nkText").value.trim(); if (!t) return; await put("notes", { id: uid(), emp: id, k: nk, text: t, t: Date.now() }); openEmp(id); };
+}
+
+async function editEmp(id) {
+  const e = id ? await get("emps", id) : { id: uid(), name: "", role: "issue", phone: "", idno: "", start: "", notes: "", photo: "", active: true };
+  const M = $("m-edit");
+  const draw = async () => {
+    const av = e.photo ? `<img src="${await blobURL(e.photo)}">` : "👤";
+    M.innerHTML = `<div class="top"><h1>${id ? L.editEmp : L.addEmp}</h1><button class="ib" id="edX">✕</button></div>
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px"><div class="av" style="width:80px;height:80px;font-size:34px">${av}</div>
+        <div style="flex:1;display:grid;gap:8px"><button class="btn s" style="padding:11px;font-size:14px;margin:0" id="edCam">${L.takePhoto}</button>
+        <button class="btn s" style="padding:11px;font-size:14px;margin:0" id="edGal">${L.fromGallery}</button></div></div>
+      <div class="fld"><label>${L.name}</label><input id="edName" value="${esc(e.name)}"></div>
+      <div class="fld"><label>${L.role}</label><select id="edRole">${Object.keys(L.roles).map((k) => `<option value="${k}" ${e.role === k ? "selected" : ""}>${L.roles[k]}</option>`).join("")}</select></div>
+      <div class="fld"><label>${L.phone}</label><input id="edPhone" type="tel" inputmode="tel" style="direction:ltr" value="${esc(e.phone)}"></div>
+      <div class="fld"><label>${L.idno}</label><input id="edId" inputmode="numeric" style="direction:ltr" value="${esc(e.idno)}"></div>
+      <div class="fld"><label>${L.startDate}</label><input id="edStart" type="date" style="direction:ltr" value="${esc(e.start)}"></div>
+      <div class="fld"><label>${L.notes}</label><textarea id="edNotes">${esc(e.notes)}</textarea></div>
+      <label style="display:flex;gap:10px;align-items:center;margin:4px 4px 14px;font-size:14px;color:var(--mut)"><input type="checkbox" id="edInact" ${e.active === false ? "checked" : ""} style="width:20px;height:20px">${L.inactive}</label>
+      <button class="btn g" id="edSave">${L.save}</button>
+      ${id ? `<button class="btn r" id="edDel">${L.del}</button>` : ""}`;
+    const keep = () => { e.name = $("edName").value.trim(); e.role = $("edRole").value; e.phone = $("edPhone").value.trim(); e.idno = $("edId").value.trim();
+      e.start = $("edStart").value; e.notes = $("edNotes").value.trim(); e.active = !$("edInact").checked; };
+    $("edX").onclick = () => M.classList.remove("on");
+    $("edCam").onclick = () => { keep(); pickImage(true, (b) => { e.photo = b; draw(); }); };
+    $("edGal").onclick = () => { keep(); pickImage(false, (b) => { e.photo = b; draw(); }); };
+    $("edSave").onclick = async () => { keep(); if (!e.name) { toast(L.nameReq); return; } await put("emps", e); M.classList.remove("on"); toast(L.saved);
+      if ($("m-emp").classList.contains("on")) openEmp(e.id); else render(); };
+    if (id) $("edDel").onclick = async () => { if (!confirm(L.confirmDel)) return; await del("emps", id);
+      for (const n of (await all("notes")).filter((n) => n.emp === id)) await del("notes", n.id);
+      M.classList.remove("on"); $("m-emp").classList.remove("on"); render(); };
+  };
+  await draw(); M.classList.add("on"); M.scrollTop = 0;
+  if (!id) setTimeout(() => $("edName").focus(), 300);
+}
+
+// ======================= التقارير =======================
+let rMonth = ymd(new Date()).slice(0, 7);
+async function monthData() {
+  const emps = (await all("emps")).sort((a, b) => a.name.localeCompare(b.name, "ar"));
+  const nights = (await all("nights")).filter((n) => n.date.startsWith(rMonth));
+  return emps.map((e) => { const c = { p: 0, l: 0, v: 0, k: 0, a: 0, vou: 0, aud: 0, wgt: 0 };
+    nights.forEach((n) => { const r = n.e[e.id]; if (r && r.st) { c[r.st]++; c.vou += +r.vou || 0; c.aud += +r.aud || 0; c.wgt += +r.wgt || 0; } });
+    return { e, c }; }).filter((x) => x.e.active !== false || Object.values(x.c).some(Boolean));
+}
+const monthName = () => { const [y, m] = rMonth.split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString(loc(), { month: "long", year: "numeric" }); };
+async function renderRep() {
+  $("rSub").textContent = L.monthOf + " " + monthName();
+  const rows = await monthData();
+  if (!rows.length) { $("rTable").innerHTML = `<tr><td class="empty">${L.noData}</td></tr>`; return; }
+  $("rTable").innerHTML = `<tr><th>${L.emp}</th><th>${L.col_p}</th><th>${L.col_l}</th><th>${L.col_a}</th><th>${L.col_v}</th><th>${L.w_vou}</th><th>${L.w_aud}</th><th>${L.w_wgt}</th></tr>` +
+    rows.map(({ e, c }) => `<tr><td>${esc(e.name)}</td><td>${c.p + c.l}</td><td>${c.l}</td><td style="color:${c.a ? "var(--err)" : "inherit"}">${c.a}</td><td>${c.v + c.k}</td><td><b>${c.vou}</b></td><td>${c.aud}</td><td>${c.wgt}</td></tr>`).join("");
+}
+$("rPrev").onclick = () => { const [y, m] = rMonth.split("-").map(Number); const d = new Date(y, m - 2, 1); rMonth = ymd(d).slice(0, 7); renderRep(); };
+$("rNext").onclick = () => { const [y, m] = rMonth.split("-").map(Number); const d = new Date(y, m, 1); rMonth = ymd(d).slice(0, 7); renderRep(); };
+$("rShare").onclick = async () => {
+  const rows = await monthData();
+  const lines = [`${L.m_title} ${monthName()}`, ""];
+  rows.forEach(({ e, c }) => lines.push(`${e.name}: ${L.col_p} ${c.p + c.l} · ${L.col_l} ${c.l} · ${L.col_a} ${c.a} · ${L.col_v} ${c.v + c.k} · ${L.w_vou} ${c.vou}${c.aud ? " · " + L.w_aud + " " + c.aud : ""}${c.wgt ? " · " + L.w_wgt + " " + c.wgt : ""}`));
+  share(lines.join("\n"), L.m_title);
+};
+
+// ======================= الإعدادات =======================
+function renderSet() { $("sCycle").value = SET.cycle; $("sLen").value = SET.len; $("sHours").value = SET.hours; $("sPin").value = SET.pin; applyLang(); }
+$("langSeg").onclick = (ev) => { const b = ev.target.closest("button"); if (!b) return; SET.lang = b.dataset.l; saveSet(); applyLang(); };
+$("sSave").onclick = () => { SET.cycle = $("sCycle").value; SET.len = Math.max(1, +$("sLen").value || 15); SET.hours = $("sHours").value.trim() || SET.hours; SET.pin = $("sPin").value.trim(); saveSet(); toast(L.saved); };
+const b64 = (blob) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });
+$("sExport").onclick = async () => {
+  const blobs = await all("blobs");
+  const data = { app: "zarshift", v: 1, at: Date.now(), set: SET, emps: await all("emps"), nights: await all("nights"), notes: await all("notes"),
+    blobs: await Promise.all(blobs.map(async (b) => ({ id: b.id, d: await b64(b.blob) }))) };
+  const file = new File([JSON.stringify(data)], `zarshift-backup-${ymd(new Date())}.json`, { type: "application/json" });
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; a.click();
+};
+$("sImport").onclick = () => { $("impFile").value = ""; $("impFile").click(); };
+$("impFile").onchange = async (ev) => {
+  const f = ev.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text()); if (d.app !== "zarshift") throw 0;
+    if (!confirm(L.importConfirm)) return;
+    for (const st of ["emps", "nights", "notes", "blobs"]) await tx(st, "readwrite", (s) => { s.clear(); });
+    for (const x of d.emps) await put("emps", x); for (const x of d.nights) await put("nights", x); for (const x of d.notes) await put("notes", x);
+    for (const b of d.blobs) await put("blobs", { id: b.id, blob: await (await fetch(b.d)).blob() });
+    night = null; Object.assign(SET, d.set || {}); saveSet(); applyLang(); toast(L.importOk); renderSet();
+  } catch (e) { toast("✗"); }
+};
+
+// ======================= القفل والتشغيل =======================
+function lockUp() {
+  if (!SET.pin) return;
+  $("lockT").textContent = L.enterPin; $("lock").classList.add("on"); $("lockIn").value = ""; setTimeout(() => $("lockIn").focus(), 200);
+}
+$("lockIn").addEventListener("input", () => { const v = $("lockIn").value;
+  if (v === SET.pin) { $("lock").classList.remove("on"); render(); }
+  else if (v.length >= SET.pin.length) { $("lockT").textContent = L.wrongPin; $("lockIn").value = ""; } });
+let hiddenAt = 0;
+document.addEventListener("visibilitychange", () => { if (document.hidden) { hiddenAt = Date.now(); if (pendingSave) { clearTimeout(saveT); pendingSave = false; put("nights", night); } }
+  else { if (Date.now() - hiddenAt > 60000) lockUp(); if (curPage === "night" && nDate !== shiftDate() && Date.now() - hiddenAt > 3600000) { nDate = shiftDate(); render(); } } });
+
+(async () => {
+  applyLang(); await openDB(); lockUp(); render();
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
+</script>
+</body>
+</html>
