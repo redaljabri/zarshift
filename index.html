@@ -158,7 +158,7 @@ body.locked .page,body.locked .tabs,body.locked .modal{visibility:hidden}
   <button class="btn s" id="sExport" data-t="export"></button>
   <button class="btn s" id="sImport" data-t="import"></button>
   <input type="file" id="impFile" accept=".json,application/json" hidden>
-  <div style="text-align:center;color:#475569;font-size:12px;margin-top:22px">ZAR Shift · v10</div>
+  <div style="text-align:center;color:#475569;font-size:12px;margin-top:22px">ZAR Shift · v11</div>
 </section>
 
 <!-- شريط التبويبات -->
@@ -270,7 +270,9 @@ function applyLang() {
   document.documentElement.lang = SET.lang; document.documentElement.dir = SET.lang === "ar" ? "rtl" : "ltr";
   document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = L[e.dataset.t]; });
   document.querySelectorAll("[data-ph]").forEach((e) => { e.placeholder = L[e.dataset.ph]; });
-  const ar = SET.lang === "ar"; ["nPrev", "rPrev"].forEach((i) => ($(i).textContent = ar ? "›" : "‹")); ["nNext", "rNext"].forEach((i) => ($(i).textContent = ar ? "‹" : "›"));
+  // أسهم مرسومة (SVG) حتى ما يقلبها اتجاه النص العربي. السابق يشير لبداية السطر، والتالي لنهايته
+  const ar = SET.lang === "ar", arrow = (right) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${right ? "M9 5l7 7-7 7" : "M15 5l-7 7 7 7"}"/></svg>`;
+  ["nPrev", "rPrev"].forEach((i) => ($(i).innerHTML = arrow(ar))); ["nNext", "rNext"].forEach((i) => ($(i).innerHTML = arrow(!ar)));
   document.querySelectorAll("#langSeg button").forEach((b) => b.classList.toggle("on", b.dataset.l === SET.lang));
 }
 
