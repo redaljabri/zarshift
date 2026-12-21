@@ -153,7 +153,7 @@ body.locked .page,body.locked .tabs,body.locked .modal{visibility:hidden}
   <button class="btn s" id="sExport" data-t="export"></button>
   <button class="btn s" id="sImport" data-t="import"></button>
   <input type="file" id="impFile" accept=".json,application/json" hidden>
-  <div style="text-align:center;color:#475569;font-size:12px;margin-top:22px">ZAR Shift · v5</div>
+  <div style="text-align:center;color:#475569;font-size:12px;margin-top:22px">ZAR Shift · v6</div>
 </section>
 
 <!-- شريط التبويبات -->
@@ -206,7 +206,7 @@ const I18N = {
     settings: "الإعدادات", language: "اللغة", cycleStart: "أول يوم في وجبتك الحالية", cycleLen: "طول الوجبة (أيام)",
     pdfSave: "⬆️ حفظ / مشاركة", pdfZoom: "اضغط على الصفحة للتكبير",
     pdfNight: "📄 تقرير الليلة PDF", pdfMonth: "📄 تقرير الشهر PDF (كل الموظفين)", pdfEmp: "📄 تقرير الموظف لهذا الشهر PDF", making: "جارٍ تجهيز التقرير…",
-    supName: "اسم المشرف (يظهر في التقارير)", siteName: "اسم الجهة / الموقع (يظهر في التقارير)", defSite: "كرفان الحوضيات",
+    supName: "اسم المشرف (يظهر في التقارير)", siteName: "اسم الجهة / الموقع (يظهر في التقارير)", defSite: "إدخال المعلومات",
     p_night: "تقرير شفت ليلي", p_month: "التقرير الشهري للموظفين", p_emp: "التقرير الشهري للموظف", p_sup: "المشرف", p_sign: "توقيع المشرف", p_date: "التاريخ",
     p_status: "الحالة", p_day: "اليوم", p_made: "أُعِدّ في", p_page: "صفحة", p_summary: "الملخّص", p_details: "التفاصيل اليومية", p_none: "لا توجد سجلات في هذا الشهر",
     p_hours: "وقت الشفت", p_count: "عدد الموظفين", p_absent: "الغائبون",
@@ -240,7 +240,7 @@ const I18N = {
     settings: "Settings", language: "Language", cycleStart: "First day of your current rotation", cycleLen: "Rotation length (days)",
     pdfSave: "⬆️ Save / Share", pdfZoom: "Tap a page to zoom",
     pdfNight: "📄 Night report PDF", pdfMonth: "📄 Monthly PDF (all staff)", pdfEmp: "📄 This month’s PDF", making: "Preparing report…",
-    supName: "Supervisor name (shown in reports)", siteName: "Site / department (shown in reports)", defSite: "Tankers Caravan",
+    supName: "Supervisor name (shown in reports)", siteName: "Site / department (shown in reports)", defSite: "Data Entry",
     p_night: "Night shift report", p_month: "Monthly staff report", p_emp: "Employee monthly report", p_sup: "Supervisor", p_sign: "Supervisor signature", p_date: "Date",
     p_status: "Status", p_day: "Day", p_made: "Generated", p_page: "Page", p_summary: "Summary", p_details: "Daily details", p_none: "No records this month",
     p_hours: "Shift hours", p_count: "Staff", p_absent: "Absent",
@@ -327,6 +327,7 @@ function render() { if (curPage === "night") renderNight(); if (curPage === "emp
 
 // ======================= الليلة =======================
 let nDate = shiftDate(), night = null, saveT;
+const postOf = (e, r) => r && (r.st === "p" || r.st === "l") ? (r.post || e.role || "") : (r && r.post) || "";
 const STS = ["p", "l", "v", "k", "a"];
 async function loadNight(d) { return (await get("nights", d)) || { date: d, e: {}, note: "" }; }
 let pendingSave = false;
@@ -354,7 +355,7 @@ async function renderNight() {
     html.push(`<div class="card" data-e="${e.id}">
       <div class="emp"><div class="av">${av}</div><div class="nm"><b>${esc(e.name)}</b><span>${esc(L.roles[e.role] || e.role || "")}</span></div></div>
       <div class="chips">${STS.map((s) => `<button class="chip ${s} ${r.st === s ? "on" : ""}" data-st="${s}">${L["st_" + s]}</button>`).join("")}</div>
-      <div class="wrow ${working ? "on" : ""}"><select data-f="post"><option value="">${L.post}</option>${Object.keys(L.roles).map((k) => `<option value="${k}" ${(r.post || "") === k ? "selected" : ""}>${L.roles[k]}</option>`).join("")}</select>
+      <div class="wrow ${working ? "on" : ""}"><select data-f="post"><option value="">${L.post}</option>${Object.keys(L.roles).map((k) => `<option value="${k}" ${postOf(e, r) === k ? "selected" : ""}>${L.roles[k]}</option>`).join("")}</select>
         <button class="pp" data-paper="1" title="${L.paper}">${pp}</button></div>
       <div class="work ${working ? "on" : ""}">
         <div><label>${L.w_vou}</label><input data-f="vou" inputmode="numeric" value="${r.vou ?? ""}"></div>
@@ -401,7 +402,7 @@ $("nReport").onclick = async () => {
   const w = [...by.p, ...by.l].filter((x) => x.r.vou || x.r.aud || x.r.wgt);
   if (w.length) {
     lines.push("", "— " + L.rep_work + " —");
-    w.forEach(({ e, r }) => lines.push(`${e.name}${r.post ? " (" + L.roles[r.post] + ")" : ""}: ` +
+    w.forEach(({ e, r }) => lines.push(`${e.name}${postOf(e, r) ? " (" + L.roles[postOf(e, r)] + ")" : ""}: ` +
       [r.vou && `${L.w_vou} ${r.vou}`, r.aud && `${L.w_aud} ${r.aud}`, r.wgt && `${L.w_wgt} ${r.wgt}`].filter(Boolean).join(" · ")));
     const t = (k) => w.reduce((s, x) => s + (+x.r[k] || 0), 0);
     lines.push(`${L.rep_total}: ${L.w_vou} ${t("vou")} · ${L.w_aud} ${t("aud")} · ${L.w_wgt} ${t("wgt")}`);
@@ -590,7 +591,7 @@ async function nightPages(date) {
     [L.absentLeave, rs.filter((r) => ["a", "v", "k"].includes(r.st)).length, "#b91c1c"], [L.w_vou, sum("vou")], [L.w_aud, sum("aud")], [L.w_wgt, sum("wgt")]]);
   P.head(L.rep_att);
   P = table(pages, mk, [{ h: "#", w: 4 }, { h: L.emp, w: 26, a: "start" }, { h: L.role, w: 16 }, { h: L.p_status, w: 10 }, { h: L.post, w: 16 }, { h: L.w_vou, w: 10 }, { h: L.w_aud, w: 9 }, { h: L.w_wgt, w: 9 }],
-    emps.map((e, i) => { const r = n.e[e.id] || {}; return { v: [i + 1, e.name, L.roles[e.role] || "", r.st ? L["st_" + r.st] : "—", r.post ? L.roles[r.post] : "", r.vou || "", r.aud || "", r.wgt || ""], c: [, , , r.st ? STC[r.st] : "#94a3b8"], b: [3] }; })
+    emps.map((e, i) => { const r = n.e[e.id] || {}; return { v: [i + 1, e.name, L.roles[e.role] || "", r.st ? L["st_" + r.st] : "—", postOf(e, r) ? L.roles[postOf(e, r)] : "", r.vou || "", r.aud || "", r.wgt || ""], c: [, , , r.st ? STC[r.st] : "#94a3b8"], b: [3] }; })
       .concat([{ v: ["", L.rep_total, "", "", "", sum("vou"), sum("aud"), sum("wgt")], bg: "#e0e7ff", b: [1, 5, 6, 7] }]), { reserve: 0 });
   if (n.note) { if (P.y > PH - 500) { P = mk(); pages.push(P); } P.head(L.nightNotes); P.wrap(n.note, PW - 2 * MG, { s: 24 }).forEach((l) => P.line(l, { s: 24 })); }
   if (P.y > PH - 210) { P = mk(); pages.push(P); }
@@ -619,7 +620,7 @@ async function empPages(e, month) {
   P.head(L.p_details);
   if (!nights.length) P.line(L.p_none, { s: 24, c: "#64748b" });
   else P = table(pages, mk, [{ h: L.p_date, w: 16 }, { h: L.p_day, w: 16 }, { h: L.p_status, w: 14 }, { h: L.post, w: 22 }, { h: L.w_vou, w: 10 }, { h: L.w_aud, w: 10 }, { h: L.w_wgt, w: 10 }],
-    nights.map((n) => { const r = n.e[e.id]; return { v: [dNum(n.date), dDay(n.date), L["st_" + r.st], r.post ? L.roles[r.post] : "", r.vou || "", r.aud || "", r.wgt || ""], c: [, , STC[r.st]], b: [2] }; })
+    nights.map((n) => { const r = n.e[e.id]; return { v: [dNum(n.date), dDay(n.date), L["st_" + r.st], postOf(e, r) ? L.roles[postOf(e, r)] : "", r.vou || "", r.aud || "", r.wgt || ""], c: [, , STC[r.st]], b: [2] }; })
       .concat([{ v: [L.rep_total, "", "", "", sum.vou, sum.aud, sum.wgt], bg: "#e0e7ff", b: [0, 4, 5, 6] }]), { rh: nights.length > 24 ? 27 : 36 });
   if (notes.length) {
     if (P.y > PH - 450) { P = mk(); pages.push(P); }
