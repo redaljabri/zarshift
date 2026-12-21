@@ -21,6 +21,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 input,textarea,select{font:inherit;color:var(--txt);-webkit-user-select:text;user-select:text}
 .page{position:fixed;inset:0 0 calc(var(--sb) + 64px) 0;overflow-y:auto;padding:calc(var(--st) + 14px) 16px 24px;display:none}
 .page.on{display:block}
+html,body,.page,.modal{overflow-x:hidden;max-width:100vw}
+.page,.modal{touch-action:pan-y;overscroll-behavior:contain}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:52px;text-align:start}
+input[type=date]::-webkit-date-and-time-value{text-align:start}
+.fld,.card,.stats,.btn{max-width:100%}
 .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px}
 .top h1{font-size:22px;font-weight:800}
 .top small{display:block;color:var(--mut);font-size:13px;font-weight:600;margin-top:3px}
@@ -153,7 +158,7 @@ body.locked .page,body.locked .tabs,body.locked .modal{visibility:hidden}
   <button class="btn s" id="sExport" data-t="export"></button>
   <button class="btn s" id="sImport" data-t="import"></button>
   <input type="file" id="impFile" accept=".json,application/json" hidden>
-  <div style="text-align:center;color:#475569;font-size:12px;margin-top:22px">ZAR Shift · v9</div>
+  <div style="text-align:center;color:#475569;font-size:12px;margin-top:22px">ZAR Shift · v10</div>
 </section>
 
 <!-- شريط التبويبات -->
