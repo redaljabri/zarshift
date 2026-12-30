@@ -48,6 +48,7 @@
       </section>
     </div>
     <div class="col">
+      <section id="liveBox" hidden><div class="hd"><h2 data-t="lvBox"></h2><span class="lv" id="lvState" role="status"></span></div><div data-b></div></section>
       <section id="covBox"><div class="hd"><h2 data-t="coverage"></h2></div><div class="cov" id="cov"></div></section>
       <section id="totBox"><div class="hd"><h2 data-t="output"></h2></div><div class="figs" id="figs"></div></section>
       <section>
@@ -96,13 +97,16 @@
     <label class="opt col1"><span data-t="supName"></span><input id="sSup"></label>
     <label class="opt col1"><span data-t="siteName"></span><input id="sSite"></label>
   </div>
+  <h2 data-t="lvSetT"></h2>
+  <p class="hint" id="lvHint"></p>
+  <div class="panel" id="lvSet"></div>
   <h2 data-t="security"></h2>
   <div class="panel"><div class="opt" id="faceRow"><span data-t="face"></span><div class="seg" id="faceSeg"><button data-v="on" data-t="on"></button><button data-v="off" data-t="off"></button></div></div><button class="opt go" id="sPin"><span data-t="changePin"></span><i data-chev></i></button></div>
   <h2 data-t="backup"></h2>
   <p class="hint" data-t="backupHint"></p>
   <p class="hint" id="lastBk"></p>
   <div class="acts"><button class="btn" id="sExport" data-t="export" data-i="down"></button><button class="btn s" id="sImport" data-t="import" data-i="up"></button></div>
-  <p class="ver">ZAR Shift 17</p>
+  <p class="ver">ZAR Shift 18</p>
 </div></main>
 
 <nav class="tabs" id="tabs">
@@ -119,6 +123,7 @@
   <div class="pvbar"><button class="ib" id="pvClose" data-tl="close"></button><b id="pvTitle"></b><button class="btn sm" id="pvSave" data-t="pdfSave" data-i="share"></button></div>
   <div id="pvPages"></div>
 </dialog>
+<dialog class="sheet" id="m-live"></dialog>
 <dialog class="sheet" id="m-pin"></dialog>
 <dialog class="viewer" id="viewer"><img id="viewImg" alt=""></dialog>
 <dialog class="ask" id="ask"><p id="askT"></p><div class="pair"><button class="btn s" id="askNo" data-t="cancel"></button><button class="btn" id="askYes"></button></div></dialog>
@@ -137,5 +142,6 @@
 <input type="file" id="camFile" accept="image/*" capture="environment" hidden>
 <input type="file" id="galFile" accept="image/*" hidden>
 <script src="app.js"></script>
+<script src="live.js"></script>
 </body>
 </html>

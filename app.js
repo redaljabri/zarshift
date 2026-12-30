@@ -41,6 +41,11 @@ const I18N = {
     coverage: "توزيع المواقع", nobody: "لا أحد", output: "إنجاز الليلة", events: "أحداث المناوبة", evPh: "ماذا حدث؟ مثل: توقف الميزان", evAdd: "إضافة الحدث", evTime: "وقت الحدث", evEmpty: "دوّن الأعطال والزيارات بوقتها لتظهر في التقرير.",
     next: "الموظف التالي", done: "تم", viewP: "عرض الورقة", replaceP: "استبدال", more: "زيادة", less: "إنقاص",
     rate: "نسبة الحضور", perNight: "الإنجاز كل ليلة", chartHint: "المس عمودًا لترى تفاصيل ليلته.", total: "المجموع", nightsN: "ليالٍ مسجّلة", moreW: "المزيد",
+    lvTitle: "فحص المستندات", lvBox: "المستندات المباشرة", lvOn: "متصل", lvOff: "لا يوجد اتصال", lvWait: "جارٍ الاتصال…", lvEmpty: "لم يصل أي مستند بعد في هذه المناوبة.", lvDocs: "مستند", lvMiss: "أرقام ناقصة", lvDup: "أرقام مكررة", lvFar: "أرقام بعيدة عن التسلسل",
+    lvLast: (n, who, t) => `آخر مستند ${n}، ${who}، ${t}`, lvNoName: "بلا اسم بعد", lvWho: (n) => `من هو «${n}»؟`, lvPick: "اختيار الموظف", lvMore: "عرض الأرقام", lvShare: "مشاركة القائمة",
+    lvMissHint: "أرقام تقع داخل التسلسل ولم يسجّلها أي لابتوب مربوط.", lvFarHint: "قد يكون في كتابتها خطأ.", lvEmp: (c, a, b) => `المستندات: ${c}، من ${a} إلى ${b}`,
+    lvSetT: "الربط المباشر", lvUrl: "رابط الوسيط", lvLink: "ربط", lvCode: "مشاركة كود الربط", lvUnlink: "إلغاء الربط", lvUnlinkQ: "سيتوقف وصول المستندات من كل اللابتوبات، ويلزمها كود جديد للربط مرة أخرى. ما وصل سابقًا يبقى محفوظًا.", lvDone: "تم الربط. شارك الكود مع اللابتوبات.", lvBad: "تعذّر الاتصال بالوسيط. تأكد من الرابط.",
+    lvHint: "يصلك كل مستند باسم من أدخله لحظة تسجيله في Daftar.", lvHintOn: "الصق الكود في Daftar على كل لابتوب مرة واحدة. تمر المستندات مشفّرة ولا تُقرأ إلا على هذا الهاتف.",
   },
   en: {
     tNight: "Shift", tEmps: "Staff", tRep: "Reports", tSet: "Settings",
@@ -82,6 +87,11 @@ const I18N = {
     coverage: "Post coverage", nobody: "No one", output: "Tonight’s output", events: "Shift events", evPh: "What happened? e.g. scale stopped", evAdd: "Add event", evTime: "Event time", evEmpty: "Log faults and visits with their time so they appear in the report.",
     next: "Next employee", done: "Done", viewP: "View sheet", replaceP: "Replace", more: "Increase", less: "Decrease",
     rate: "Attendance rate", perNight: "Output per night", chartHint: "Tap a bar to see that night.", total: "Total", nightsN: "Nights recorded", moreW: "More",
+    lvTitle: "Document check", lvBox: "Live documents", lvOn: "Connected", lvOff: "No connection", lvWait: "Connecting…", lvEmpty: "No documents received yet this shift.", lvDocs: "Documents", lvMiss: "Missing numbers", lvDup: "Duplicate numbers", lvFar: "Numbers far from the sequence",
+    lvLast: (n, who, t) => `Last document ${n}, ${who}, ${t}`, lvNoName: "No name yet", lvWho: (n) => `Who is “${n}”?`, lvPick: "Choose employee", lvMore: "View numbers", lvShare: "Share list",
+    lvMissHint: "Numbers inside the sequence that no linked laptop recorded.", lvFarHint: "These may be typing mistakes.", lvEmp: (c, a, b) => `Documents: ${c}, from ${a} to ${b}`,
+    lvSetT: "Live link", lvUrl: "Relay address", lvLink: "Connect", lvCode: "Share link code", lvUnlink: "Disconnect", lvUnlinkQ: "Documents will stop arriving from every laptop, and they will need a new code to connect again. Everything already received is kept.", lvDone: "Connected. Share the code with the laptops.", lvBad: "Couldn’t reach the relay. Check the address.",
+    lvHint: "Each document reaches you under the name of whoever entered it, the moment Daftar records it.", lvHintOn: "Paste the code into Daftar once on each laptop. Documents travel encrypted and can only be read on this phone.",
   },
 };
 const SETKEY = "zarshift.set";
@@ -290,7 +300,7 @@ async function renderNight() {
     if (seq !== nSeq) return;
     $("nList").innerHTML = html.join("");
   }
-  stats(emps);
+  stats(emps); await drawLive(emps);
 }
 function stats(emps) {
   const rs = emps.map((e) => [e, night.e[e.id] || {}]), un = rs.filter(([, r]) => !r.st).length;
@@ -318,7 +328,7 @@ async function nightSheet(id) {
     <div class="sts">${STS.map((s) => `<button class="${s}" data-st="${s}" aria-pressed="${r.st === s}">${ic(s)}${L["st_" + s]}</button>`).join("")}</div>
     ${w ? `<span class="lab">${L.post}</span><div class="chips">${Object.keys(L.roles).map((k) => `<button class="chip" data-post="${k}" aria-pressed="${postOf(e, r) === k}">${L.roles[k]}</button>`).join("")}</div>
     <span class="lab">${L.rep_work}</span>${WK.map((k) => `<div class="num"><label for="n-${k}">${L["w_" + k]}</label><button class="ib" data-step="-1" data-k="${k}" aria-label="${L.less} ${L["w_" + k]}">${ic("minus")}</button><input id="n-${k}" data-k="${k}" inputmode="numeric" maxlength="6" placeholder="0" value="${esc(r[k] ?? "")}"><button class="ib" data-step="1" data-k="${k}" aria-label="${L.more} ${L["w_" + k]}">${ic("plus")}</button></div>`).join("")}
-    <span class="lab">${L.paper}</span><div class="paper">${paper ? `<button data-view aria-label="${L.viewP}"><img src="${paper}" alt=""></button>` : ""}<button class="btn s sm" data-pic="1">${ic("cam")}${paper ? L.replaceP : L.takePhoto}</button><button class="btn s sm" data-pic="">${ic("image")}${L.fromGallery}</button></div>` : ""}
+    ${liveOfEmp(id, emps)}<span class="lab">${L.paper}</span><div class="paper">${paper ? `<button data-view aria-label="${L.viewP}"><img src="${paper}" alt=""></button>` : ""}<button class="btn s sm" data-pic="1">${ic("cam")}${paper ? L.replaceP : L.takePhoto}</button><button class="btn s sm" data-pic="">${ic("image")}${L.fromGallery}</button></div>` : ""}
     <div class="foot">${nx ? `<button class="btn s" data-next>${L.next}</button>` : "<span></span>"}<button class="btn" data-x>${L.done}</button></div>`;
   const redo = async () => { await saveNight(); const y = M.scrollTop; await nightSheet(id); M.scrollTop = y; };
   M.onclick = (ev) => {
@@ -664,7 +674,7 @@ $("rPdf").onclick = () => pdfRun(() => monthPages(rMonth), `${L.p_month} ${rMont
 // كل تغيير يُحفظ فورًا
 function renderSet() {
   applyLang(); const [a, b] = hoursOf(); $("sFrom").value = a; $("sTo").value = b; $("sCycle").value = SET.cycle; $("sLen").value = SET.len; $("sSup").value = SET.sup || ""; $("sSite").value = SET.site || "";
-  $("faceRow").hidden = !faceOk; press("faceSeg", SET.faceId ? "on" : "off");
+  drawLiveSet(); $("faceRow").hidden = !faceOk; press("faceSeg", SET.faceId ? "on" : "off");
   $("lastBk").textContent = SET.lastBackup ? L.lastBk(new Date(SET.lastBackup).toLocaleDateString(loc(), { day: "numeric", month: "long", year: "numeric" })) : L.noBk;
 }
 $("langSeg").onclick = (ev) => { const b = ev.target.closest("button"); if (b) { SET.lang = b.dataset.v; saveSet(); renderSet(); } };
@@ -720,7 +730,7 @@ function lockUp() {
   $("lockT").focus({ preventScroll: true }); if (SET.faceId) setTimeout(faceOpen, 250);   // تُطلب البصمة تلقائيًا بلا ضغط
 }
 async function unlock() {
-  if (!locked) return; locked = false; faceStop?.abort(); document.body.classList.remove("locked"); $("lock").close(); await render();
+  if (!locked) return; locked = false; faceStop?.abort(); document.body.classList.remove("locked"); $("lock").close(); await render(); liveSync();
   if (faceOk && !SET.faceId && !SET.faceAsked) { SET.faceAsked = 1; saveSet(); toast(L.faceOffer, L.faceGo, faceSetup); }
 }
 async function key(n) {
@@ -775,6 +785,7 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) { hiddenAt = Date.now(); return; }
   const away = Date.now() - hiddenAt; if (away > LOCK_AFTER && !faceBusy) lockUp();
   if (curPage === "night") { if (away > 3600000 && nDate !== shiftDate() && !$("m-night").open) nDate = shiftDate(); render(); }
+  liveSync();
 });
 
 async function boot() {
@@ -783,4 +794,4 @@ async function boot() {
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 }
-boot();
+addEventListener("load", boot);

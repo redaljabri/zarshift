@@ -1,0 +1,171 @@
+"use strict";
+// ======================= الربط المباشر مع Daftar =======================
+// كل لابتوب يرسل ورقته مشفرة بمفتاح هذا الهاتف إلى الوسيط، والهاتف وحده يفكها. SET.link = { url, tok, room, pub, prv, seq }
+const LIVE_EVERY = 5000, b64u = (b) => { let s = ""; for (const x of new Uint8Array(b)) s += String.fromCharCode(x); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+const ub64 = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+const EC = { name: "ECDH", namedCurve: "P-256" };
+let liveState = "", liveBusy = false, liveKey = null;
+
+async function liveOpen(body) {
+  const [pk, iv, ct] = body.split(".").map(ub64), K = SET.link;
+  if (!liveKey || liveKey.id !== K.room) liveKey = { id: K.room, k: await crypto.subtle.importKey("jwk", K.prv, EC, false, ["deriveBits"]) };
+  const bits = await crypto.subtle.deriveBits({ name: "ECDH", public: await crypto.subtle.importKey("raw", pk, EC, false, []) }, liveKey.k, 256);
+  const key = await crypto.subtle.importKey("raw", await crypto.subtle.digest("SHA-256", bits), "AES-GCM", false, ["decrypt"]);
+  const d = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct)));
+  if (typeof d.id !== "string" || !Array.isArray(d.items)) throw 0;
+  return { id: d.id, start: +d.start || 0, name: String(d.name || "").slice(0, 60), items: d.items.filter((x) => Array.isArray(x) && x[0] && +x[1]).map(([n, t]) => [latin(n).slice(0, 24), +t]) };
+}
+const liveCode = () => { const K = SET.link; return `ZS1.${K.pub}.${K.room}.${b64u(new TextEncoder().encode(K.url))}`; };
+const liveGet = async (url, tok, after) => { const r = await fetch(`${url}/read?after=${after}`, { headers: { Authorization: "Bearer " + tok }, cache: "no-store", signal: AbortSignal.timeout(12000) }); if (!r.ok) throw new Error("net"); return r.json(); };
+
+async function liveConnect(raw) {
+  let url; try { url = new URL(/^https?:/.test(raw.trim()) ? raw.trim() : "https://" + raw.trim()).origin; } catch (e) { throw new Error("url"); }
+  const hi = await (await fetch(url + "/", { cache: "no-store", signal: AbortSignal.timeout(12000) })).json(); if (hi.app !== "zarshift-live") throw new Error("url");
+  const kp = await crypto.subtle.generateKey(EC, true, ["deriveBits"]), tok = b64u(rnd(32));
+  const link = { url, tok, room: b64u(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(tok))), pub: b64u(await crypto.subtle.exportKey("raw", kp.publicKey)), prv: await crypto.subtle.exportKey("jwk", kp.privateKey), seq: 0 };
+  await liveGet(url, tok, 0); SET.link = link; saveSet(); liveState = "ok";
+}
+
+// ----- توزيع الأوراق على المناوبات
+// المستند يتبع المناوبة التي سُجّل فيها، ونسمح بساعتين قبلها وبعدها لمن أغلب عمله داخلها
+function nightSpan(date) { const [a, b] = hoursOf(), at = (hm) => { const d = parseD(date), [h, m] = hm.split(":").map(Number); d.setHours(h, m); return d; }; const s = at(a), e = at(b); if (e <= s) e.setDate(e.getDate() + 1); return [+s, +e]; }
+function liveSplit(sh) {
+  const out = {}; if (!sh.items.length) return out;
+  const ts = sh.items.map((x) => x[1]), last = ymd(new Date(Math.max(...ts)));
+  for (let d = addDays(ymd(new Date(Math.min(...ts))), -1), i = 0; d <= last && i < 40; d = addDays(d, 1), i++) {
+    const [s, e] = nightSpan(d), core = sh.items.filter((x) => x[1] >= s && x[1] <= e), near = sh.items.filter((x) => (x[1] < s && x[1] >= s - 72e5) || (x[1] > e && x[1] <= e + 72e5));
+    if (core.length) out[d] = core.length > near.length ? sh.items.filter((x) => core.includes(x) || near.includes(x)) : core;
+  }
+  return out;
+}
+// الاسم المكتوب على اللابتوب قد يكون الاسم الأول فقط
+function liveWho(name, emps) {
+  const k = fold(name).trim().replace(/\s+/g, " "); if (!k) return "";
+  const al = (SET.alias || {})[k]; if (al && emps.some((e) => e.id === al)) return al;
+  const w = k.split(" "), hit = emps.filter((e) => { const n = fold(e.name).trim().split(/\s+/); let i = 0; return n[0] === w[0] && w.every((x) => { while (i < n.length && n[i] !== x) i++; return i++ < n.length; }); });
+  const same = hit.filter((e) => fold(e.name).trim().replace(/\s+/g, " ") === k);
+  return same.length === 1 ? same[0].id : hit.length === 1 ? hit[0].id : "";
+}
+const liveSheets = (n) => Object.entries(n.live || {}).map(([id, s]) => ({ id, ...s }));
+// يحدّث حضور الموظف وعدد فوجراته من أوراقه، ولا يلمس ما كتبه المشرف بيده
+function liveApply(n, emps) {
+  const got = {}; liveSheets(n).forEach((s) => { const id = liveWho(s.name, emps); if (id) (got[id] = got[id] || new Set()) && s.items.forEach((x) => got[id].add(x[0])); });
+  for (const id of new Set([...Object.keys(got), ...Object.keys(n.e)])) {
+    const c = got[id] ? got[id].size : 0, r = n.e[id] || (n.e[id] = {});
+    if (c) { if (!r.st && !r.aSt) { r.st = "p"; r.aSt = 1; } if (!r.vou || r.vou === r.aVou) r.vou = r.aVou = String(c); }
+    else { if (r.aVou !== undefined) { if (r.vou === r.aVou) r.vou = ""; delete r.aVou; } if (r.aSt) { if (r.st === "p") r.st = ""; delete r.aSt; } }
+  }
+}
+async function liveStore(sheets) {
+  const emps = await all("emps"), dates = new Set(), parts = sheets.map((s) => [s, liveSplit(s)]), ids = new Set(sheets.map((s) => s.id));
+  parts.forEach(([, p]) => Object.keys(p).forEach((d) => dates.add(d)));
+  (await all("nights")).forEach((n) => { if (n.live && Object.keys(n.live).some((k) => ids.has(k))) dates.add(n.date); });
+  for (const d of dates) {
+    const cur = night && night.date === d ? night : null, n = cur || await loadNight(d); n.live = n.live || {};
+    for (const [s, p] of parts) if (p[d]) n.live[s.id] = { name: s.name, items: p[d] }; else delete n.live[s.id];
+    liveApply(n, emps); await put("nights", n);
+    if (!cur && night && night.date === d) night = null;   // فُتحت هذه المناوبة أثناء الحفظ، فتُقرأ من جديد
+  }
+  return dates;
+}
+async function liveSync() {
+  if (!SET.link || locked || liveBusy || document.hidden) return; liveBusy = true; const was = liveState, K = SET.link; let hit = false;
+  try {
+    for (let i = 0; i < 40; i++) {
+      const r = await liveGet(K.url, K.tok, K.seq); if (SET.link !== K) return;
+      if (r.last < K.seq) { K.seq = 0; saveSet(); continue; }          // الوسيط أُعيد إنشاؤه
+      if (!r.rows.length) break;
+      const ok = []; for (const x of r.rows) { try { ok.push(await liveOpen(x.body)); } catch (e) {} }
+      const ds = await liveStore(ok); hit = hit || ds.has(nDate);
+      K.seq = r.rows[r.rows.length - 1].seq; saveSet(); if (r.rows.length < 100) break;
+    }
+    liveState = "ok";
+  } catch (e) { liveState = "net"; } finally { liveBusy = false; }
+  if (curPage === "night" && !locked && !document.querySelector("dialog[open]") && (hit || was !== liveState || !night)) renderNight();
+  else if (curPage === "set" && was !== liveState) drawLiveSet();
+}
+setInterval(liveSync, LIVE_EVERY); addEventListener("online", liveSync);
+
+// ----- فحص الأرقام: المكرر والناقص
+// الأرقام المتقاربة تسلسل واحد. الفراغ الكبير يعني تسلسلًا آخر، فلا يُحسب ما بينهما ناقصًا
+const SEQ_GAP = 30;
+function liveCheck(sheets, others) {
+  const by = new Map(); sheets.forEach((s) => s.items.forEach(([n, t]) => { if (!by.has(n)) by.set(n, []); by.get(n).push({ s, t }); }));
+  const dup = [...by].filter(([, a]) => new Set(a.map((x) => x.s.id)).size > 1).map(([n, a]) => ({ n, a: a.sort((x, y) => x.t - y.t) }));
+  const groups = {}; for (const n of by.keys()) if (/^\d{1,15}$/.test(n)) (groups[n.length] = groups[n.length] || []).push(+n);
+  const miss = [], seqs = []; const far = [];
+  for (const [len, g] of Object.entries(groups)) {
+    g.sort((a, b) => a - b); const cl = []; g.forEach((v) => { const c = cl[cl.length - 1]; if (c && v - c[c.length - 1] <= SEQ_GAP) c.push(v); else cl.push([v]); });
+    for (const c of cl) {
+      const a = c[0], b = c[c.length - 1];
+      if (c.length < 5 || c.length / (b - a + 1) < .5) { if (c.length <= 2 && by.size >= 20) far.push(...c.map((v) => String(v).padStart(+len, "0"))); continue; }
+      const has = new Set(c), m = []; for (let v = a; v <= b; v++) { const k = String(v).padStart(+len, "0"); if (!has.has(v) && !others.has(k)) m.push(k); }
+      seqs.push({ a: String(a).padStart(+len, "0"), b: String(b).padStart(+len, "0"), c: c.length, m: m.length }); miss.push(...m);
+    }
+  }
+  return { count: by.size, dup, miss, seqs, far: seqs.length ? far : [] };
+}
+async function liveCheckOf(n) {
+  const o = new Set(); for (const d of [-1, 1]) liveSheets(await loadNight(addDays(n.date, d))).forEach((s) => s.items.forEach((x) => o.add(x[0])));
+  return liveCheck(liveSheets(n), o);
+}
+const hm = (t) => new Date(t).toTimeString().slice(0, 5), sepL = () => isAr() ? "، " : ", ";
+
+// ----- العرض في صفحة المناوبة
+async function drawLive(emps) {
+  const box = $("liveBox"), n = night, sh = liveSheets(n), today = nDate === shiftDate(); box.hidden = !(sh.length || (SET.link && today)); if (box.hidden) return;
+  const c = await liveCheckOf(n); if (night !== n) return;
+  const nm = (s) => { const e = emps.find((x) => x.id === liveWho(s.name, emps)); return e ? e.name : s.name || L.lvNoName; };
+  const last = sh.reduce((m, s) => { const x = s.items[s.items.length - 1]; return !m || x[1] > m.t ? { t: x[1], n: x[0], s } : m; }, null);
+  const unk = [...new Set(sh.filter((s) => s.name && !liveWho(s.name, emps)).map((s) => s.name))];
+  $("lvState").className = "lv " + (liveState || "wait"); $("lvState").textContent = SET.link && today ? (liveState === "net" ? L.lvOff : liveState === "ok" ? L.lvOn : L.lvWait) : "";
+  box.querySelector("[data-b]").innerHTML = !sh.length ? `<p class="hint">${L.lvEmpty}</p>` :
+    `<div class="figs"><div><b>${num(c.count)}</b><span>${L.lvDocs}</span></div><div><b class="${c.miss.length ? "warn" : ""}">${num(c.miss.length)}</b><span>${L.lvMiss}</span></div><div><b class="${c.dup.length ? "bad" : ""}">${num(c.dup.length)}</b><span>${L.lvDup}</span></div></div>
+    <p class="hint">${L.lvLast(`<bdi>${esc(last.n)}</bdi>`, esc(nm(last.s)), `<bdi>${hm(last.t)}</bdi>`)}</p>` +
+    unk.map((u) => `<div class="nudge"><span>${L.lvWho(esc(u))}</span><button class="lnk" data-who="${esc(u)}">${L.lvPick}</button></div>`).join("") +
+    (c.dup.length || c.miss.length || c.far.length ? `<button class="btn s" data-more>${L.lvMore}</button>` : "");
+  box.onclick = (ev) => { const b = ev.target.closest("button"); if (!b) return; if (b.dataset.who) livePick(b.dataset.who, emps); else if ("more" in b.dataset) liveDetails(c, nm); };
+}
+function livePick(name, emps) {
+  const M = $("m-live");
+  M.innerHTML = `<div class="top"><h2>${L.lvWho(esc(name))}</h2><button class="ib" data-x aria-label="${L.close}">${ic("x")}</button></div><div class="chips">${emps.map((e) => `<button class="chip" data-id="${e.id}">${esc(e.name)}</button>`).join("")}</div>`;
+  M.onclick = async (ev) => {
+    const b = ev.target.closest("button"); if (!b) return; if (!b.dataset.id) return M.close();
+    SET.alias = { ...SET.alias, [fold(name).trim().replace(/\s+/g, " ")]: b.dataset.id }; saveSet(); const list = await all("emps");
+    for (const n of await all("nights")) if (n.live) { const x = night && night.date === n.date ? night : n; liveApply(x, list); await put("nights", x); }
+    M.close(); render();
+  };
+  openD(M);
+}
+function liveDetails(c, nm) {
+  const M = $("m-live"), nums = (a) => `<div class="nums">${a.map((x) => `<bdi>${esc(x)}</bdi>`).join("")}</div>`;
+  M.innerHTML = `<div class="top"><h2>${L.lvTitle}</h2><button class="ib" data-x aria-label="${L.close}">${ic("x")}</button></div>` +
+    (c.miss.length ? `<span class="lab">${L.lvMiss} (${c.miss.length})</span><p class="hint">${L.lvMissHint}</p>${nums(c.miss)}` : "") +
+    (c.dup.length ? `<span class="lab">${L.lvDup} (${c.dup.length})</span>${c.dup.map((d) => `<div class="note"><p><b><bdi>${esc(d.n)}</bdi></b> ${d.a.map((x) => `${esc(nm(x.s))} <bdi>${hm(x.t)}</bdi>`).join(sepL())}</p></div>`).join("")}` : "") +
+    (c.far.length ? `<span class="lab">${L.lvFar} (${c.far.length})</span><p class="hint">${L.lvFarHint}</p>${nums(c.far)}` : "") +
+    `<div class="foot"><button class="btn s" data-x>${L.close}</button><button class="btn" data-sh>${ic("share")}${L.lvShare}</button></div>`;
+  M.onclick = (ev) => {
+    if (ev.target === M) return M.close(); const b = ev.target.closest("button"); if (!b) return;
+    if ("sh" in b.dataset) share([`${L.lvTitle} ${nDate}`, `${L.lvDocs}: ${c.count}`, c.miss.length && `${L.lvMiss} (${c.miss.length}): ${c.miss.join(sepL())}`, c.dup.length && `${L.lvDup}:\n` + c.dup.map((d) => `${d.n}: ${d.a.map((x) => `${nm(x.s)} ${hm(x.t)}`).join(sepL())}`).join("\n"), c.far.length && `${L.lvFar}: ${c.far.join(sepL())}`].filter(Boolean).join("\n"), L.lvTitle);
+    else M.close();
+  };
+  openD(M);
+}
+// مستندات موظف واحد داخل نافذته
+function liveOfEmp(id, emps) {
+  const it = liveSheets(night).filter((s) => liveWho(s.name, emps) === id).flatMap((s) => s.items).sort((a, b) => a[1] - b[1]); if (!it.length) return "";
+  return `<details class="docs"><summary>${L.lvEmp(new Set(it.map((x) => x[0])).size, `<bdi>${hm(it[0][1])}</bdi>`, `<bdi>${hm(it[it.length - 1][1])}</bdi>`)}</summary><div class="nums">${it.map(([n, t]) => `<bdi>${esc(n)}<small>${hm(t)}</small></bdi>`).join("")}</div></details>`;
+}
+
+// ----- الإعدادات
+function drawLiveSet() {
+  const K = SET.link; $("lvSet").innerHTML = K ? `<p class="opt"><span>${liveState === "net" ? L.lvOff : L.lvOn}</span><i class="lv ${liveState || "wait"}"></i></p><button class="opt go" data-a="code"><span>${L.lvCode}</span>${ic("share")}</button><button class="opt go" data-a="off"><span>${L.lvUnlink}</span></button>`
+    : `<label class="opt col1"><span>${L.lvUrl}</span><input id="lvUrl" dir="ltr" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="zarshift-live.….workers.dev"></label><button class="opt go" data-a="on"><span>${L.lvLink}</span></button>`;
+  $("lvHint").textContent = K ? L.lvHintOn : L.lvHint;
+}
+$("lvSet").onclick = async (ev) => {
+  const a = ev.target.closest("[data-a]")?.dataset.a; if (!a) return;
+  if (a === "code") share(liveCode(), "ZAR Shift");
+  else if (a === "off") { if (await ask(L.lvUnlinkQ, L.lvUnlink)) { delete SET.link; liveState = ""; saveSet(); drawLiveSet(); } }
+  else { const v = $("lvUrl").value; if (!v.trim()) return $("lvUrl").focus(); toast(L.lvWait); try { await liveConnect(v); drawLiveSet(); toast(L.lvDone); } catch (e) { toast(L.lvBad); } }
+};
