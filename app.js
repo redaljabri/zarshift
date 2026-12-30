@@ -41,6 +41,7 @@ const I18N = {
     coverage: "توزيع المواقع", nobody: "لا أحد", output: "إنجاز الليلة", events: "أحداث المناوبة", evPh: "ماذا حدث؟ مثل: توقف الميزان", evAdd: "إضافة الحدث", evTime: "وقت الحدث", evEmpty: "دوّن الأعطال والزيارات بوقتها لتظهر في التقرير.",
     next: "الموظف التالي", done: "تم", viewP: "عرض الورقة", replaceP: "استبدال", more: "زيادة", less: "إنقاص",
     rate: "نسبة الحضور", perNight: "الإنجاز كل ليلة", chartHint: "المس عمودًا لترى تفاصيل ليلته.", total: "المجموع", nightsN: "ليالٍ مسجّلة", moreW: "المزيد",
+    rank: "ترتيب الموظفين", rankSum: (t, a) => `المجموع ${t}، المعدل ${a}`, rankLow: "الأقل", rankGap: (n) => `أقل من الأول بـ ${n}`,
     lvTitle: "فحص المستندات", lvBox: "المستندات المباشرة", lvOn: "متصل", lvOff: "لا يوجد اتصال", lvWait: "جارٍ الاتصال…", lvEmpty: "لم يصل أي مستند بعد في هذه المناوبة.", lvDocs: "مستند", lvMiss: "أرقام ناقصة", lvDup: "أرقام مكررة", lvFar: "أرقام بعيدة عن التسلسل",
     lvLast: (n, who, t) => `آخر مستند ${n}، ${who}، ${t}`, lvNoName: "بلا اسم بعد", lvWho: (n) => `من هو «${n}»؟`, lvPick: "اختيار الموظف", lvMore: "عرض الأرقام", lvShare: "مشاركة القائمة",
     lvMissHint: "أرقام تقع داخل التسلسل ولم يسجّلها أي لابتوب مربوط.", lvFarHint: "قد يكون في كتابتها خطأ.", lvOpen: (n) => `دفاتر مفتوحة الآن: ${n}`, lvEmpOpen: (c, a) => `المستندات: ${c}، فتح دفتره ${a} وما زال مفتوحًا`, lvEmp: (c, a, b) => `المستندات: ${c}، من ${a} إلى ${b}`,
@@ -87,6 +88,7 @@ const I18N = {
     coverage: "Post coverage", nobody: "No one", output: "Tonight’s output", events: "Shift events", evPh: "What happened? e.g. scale stopped", evAdd: "Add event", evTime: "Event time", evEmpty: "Log faults and visits with their time so they appear in the report.",
     next: "Next employee", done: "Done", viewP: "View sheet", replaceP: "Replace", more: "Increase", less: "Decrease",
     rate: "Attendance rate", perNight: "Output per night", chartHint: "Tap a bar to see that night.", total: "Total", nightsN: "Nights recorded", moreW: "More",
+    rank: "Staff ranking", rankSum: (t, a) => `Total ${t}, average ${a}`, rankLow: "Lowest", rankGap: (n) => `${n} behind first`,
     lvTitle: "Document check", lvBox: "Live documents", lvOn: "Connected", lvOff: "No connection", lvWait: "Connecting…", lvEmpty: "No documents received yet this shift.", lvDocs: "Documents", lvMiss: "Missing numbers", lvDup: "Duplicate numbers", lvFar: "Numbers far from the sequence",
     lvLast: (n, who, t) => `Last document ${n}, ${who}, ${t}`, lvNoName: "No name yet", lvWho: (n) => `Who is “${n}”?`, lvPick: "Choose employee", lvMore: "View numbers", lvShare: "Share list",
     lvMissHint: "Numbers inside the sequence that no linked laptop recorded.", lvFarHint: "These may be typing mistakes.", lvOpen: (n) => `Notebooks open now: ${n}`, lvEmpOpen: (c, a) => `Documents: ${c}, notebook opened ${a} and still open`, lvEmp: (c, a, b) => `Documents: ${c}, from ${a} to ${b}`,
@@ -308,8 +310,18 @@ function stats(emps) {
   $("tally").innerHTML = STS.map((s) => [s, rs.filter(([, r]) => r.st === s).length]).filter(([, c]) => c).map(([s, c]) => `<span class="pill ${s}">${ic(s)}${L["st_" + s]} ${c}</span>`).join("") + (un ? `<span class="none">${L.unset(un)}</span>` : "");
   $("covBox").hidden = $("totBox").hidden = !emps.length;
   $("cov").innerHTML = POSTS.map((p) => { const who = rs.filter(([e, r]) => works(r) && postOf(e, r) === p).map(([e]) => e.name.trim().split(/\s+/)[0]); return `<div class="${who.length ? "" : "gap"}"><b>${L.roles[p]}</b><small>${esc(who.join(isAr() ? "، " : ", ")) || L.nobody}</small></div>`; }).join("");
+  drawRank(rs);
   $("figs").innerHTML = WK.map((k) => `<div><b>${num(rs.reduce((s, [, r]) => s + (+r[k] || 0), 0))}</b><span>${L["w_" + k]}</span></div>`).join("");
 }
+// من أنجز أكثر في هذه المناوبة: الأعلى أولًا. من عمل في الإصدار ولم يسجّل شيئًا يظهر بصفر
+function drawRank(rs) {
+  const a = rs.map(([e, r]) => ({ e, v: +r.vou || 0, on: works(r) && postOf(e, r) === "issue" })).filter((x) => x.v || x.on).sort((x, y) => y.v - x.v || byName(x.e, y.e));
+  const t = a.reduce((s, x) => s + x.v, 0), top = a[0]?.v || 0, low = a.length > 1 && a[a.length - 1].v < top ? a[a.length - 1].v : -1;
+  $("rankBox").hidden = !t; if (!t) return;
+  $("rankSum").textContent = L.rankSum(num(t), num(Math.round(t / a.length)));
+  $("rank").innerHTML = a.map((x) => `<li class="${x.v === low ? "low" : ""}"><button data-e="${x.e.id}"><i>${a.findIndex((y) => y.v === x.v) + 1}</i><span class="nm"><b>${esc(x.e.name)}</b><span class="bar"><u style="width:${x.v / top * 100}%"></u></span><small>${[x.v === low && L.rankLow, x.v < top && L.rankGap(num(top - x.v))].filter(Boolean).join(isAr() ? "، " : ", ")}</small></span><strong>${num(x.v)}</strong></button></li>`).join("");
+}
+$("rank").onclick = (ev) => { const b = ev.target.closest("[data-e]"); if (b) nightSheet(b.dataset.e); };
 $("nList").onclick = async (ev) => {
   const row = ev.target.closest("[data-e]"); if (!row) return; const id = row.dataset.e;
   if (ev.target.closest("[data-quick]")) { (night.e[id] = night.e[id] || {}).st = "p"; await saveNight(); await renderNight(); $("nList").querySelector(`[data-e="${id}"]>button`)?.focus({ preventScroll: true }); return; }
