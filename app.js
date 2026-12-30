@@ -768,11 +768,12 @@ $("sPin").onclick = () => {
   openD(M);
 };
 
+const LOCK_AFTER = 5 * 60000;                           // يُطلب الرمز بعد غياب أكثر من 5 دقائق
 let hiddenAt = 0;
 document.addEventListener("visibilitychange", () => {
   document.body.classList.toggle("veil", document.hidden);   // إخفاء المحتوى عن معاينة التطبيقات المفتوحة
   if (document.hidden) { hiddenAt = Date.now(); return; }
-  const away = Date.now() - hiddenAt; if (away > 30000 && !faceBusy) lockUp();
+  const away = Date.now() - hiddenAt; if (away > LOCK_AFTER && !faceBusy) lockUp();
   if (curPage === "night") { if (away > 3600000 && nDate !== shiftDate() && !$("m-night").open) nDate = shiftDate(); render(); }
 });
 
