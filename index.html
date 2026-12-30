@@ -1,760 +1,140 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ZAR Shift">
-<meta name="theme-color" content="#0b1120">
+<meta name="theme-color" content="#0f2129">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>ZAR Shift</title>
-<style>
-:root{--bg:#0b1120;--card:#111a2e;--card2:#16223b;--line:#23314f;--txt:#e8edf7;--mut:#93a0b8;--acc:#22c55e;--warn:#f59e0b;--err:#ef4444;--blue:#38bdf8;--pur:#a78bfa;
-  --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
-html,body{height:100%;background:var(--bg);color:var(--txt);font-family:-apple-system,"SF Arabic","Segoe UI",Tahoma,sans-serif;overscroll-behavior:none}
-body{overflow:hidden;-webkit-user-select:none;user-select:none}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-input,textarea,select{font:inherit;color:var(--txt);-webkit-user-select:text;user-select:text}
-.page{position:fixed;inset:0 0 calc(var(--sb) + 64px) 0;overflow-y:auto;padding:calc(var(--st) + 14px) 16px 24px;display:none}
-.page.on{display:block}
-html,body,.page,.modal{overflow-x:hidden;max-width:100vw}
-.page,.modal{touch-action:pan-y;overscroll-behavior:contain}
-input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:52px;text-align:start}
-input[type=date]::-webkit-date-and-time-value{text-align:start}
-.fld,.card,.stats,.btn{max-width:100%}
-.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px}
-.top h1{font-size:22px;font-weight:800}
-.top small{display:block;color:var(--mut);font-size:13px;font-weight:600;margin-top:3px}
-.ib{width:40px;height:40px;border-radius:50%;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;font-size:18px;flex:none}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
-.stat b{display:block;font-size:24px;font-weight:800}
-.stat span{color:var(--mut);font-size:12px}
-.cyc{background:linear-gradient(135deg,#1e1b4b,#172554);border:1px solid #3730a3;border-radius:16px;padding:12px 14px;margin-bottom:12px;font-size:14px;line-height:1.7}
-.cyc b{color:#c4b5fd}
-.sec{color:var(--mut);font-size:13px;font-weight:700;margin:16px 4px 8px}
-.emp{display:flex;align-items:center;gap:12px}
-.av{width:46px;height:46px;border-radius:50%;background:#1e293b;display:grid;place-items:center;font-weight:800;font-size:17px;overflow:hidden;flex:none;border:1px solid var(--line)}
-.av img{width:100%;height:100%;object-fit:cover}
-.emp .nm{flex:1;min-width:0}
-.emp .nm b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.emp .nm span{color:var(--mut);font-size:12.5px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.chip{padding:7px 12px;border-radius:999px;background:#1e293b;border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--mut)}
-.chip.on.p{background:#14532d;border-color:#16a34a;color:#bbf7d0}
-.chip.on.l{background:#78350f;border-color:#d97706;color:#fde68a}
-.chip.on.v{background:#1e3a8a;border-color:#3b82f6;color:#bfdbfe}
-.chip.on.a{background:#7f1d1d;border-color:#dc2626;color:#fecaca}
-.chip.on.k{background:#3b0764;border-color:#9333ea;color:#e9d5ff}
-.work{display:none;margin-top:10px;gap:8px;grid-template-columns:1fr 1fr 1fr}
-.work.on{display:grid}
-.work label{font-size:11.5px;color:var(--mut);display:block;margin-bottom:4px;text-align:center}
-.work input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 4px;text-align:center;font-size:17px;font-weight:800;direction:ltr}
-.wrow{display:none;gap:8px;margin-top:8px;align-items:center}
-.wrow.on{display:flex}
-.wrow select,.wrow input{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:14px;min-width:0}
-.pp{width:44px;height:40px;border-radius:10px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;flex:none;font-size:17px}
-.pp img{width:100%;height:100%;object-fit:cover}
-.btn{width:100%;padding:16px;border-radius:16px;font-size:17px;font-weight:800;background:var(--blue);color:#082f49;margin-top:6px}
-.btn.g{background:var(--acc);color:#052e16}
-.btn.s{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
-.btn.r{background:transparent;color:var(--err);font-size:14px;font-weight:700}
-.fld{margin-bottom:12px}
-.fld label{display:block;font-size:13px;color:var(--mut);font-weight:700;margin:0 4px 6px}
-.fld input,.fld select,.fld textarea{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;font-size:16px;outline:none}
-.fld textarea{min-height:80px;resize:none;line-height:1.6}
-.fld input:focus,.fld textarea:focus{border-color:var(--blue)}
-.tabs{position:fixed;left:0;right:0;bottom:0;height:calc(var(--sb) + 64px);padding-bottom:var(--sb);background:#0d1526f2;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);z-index:5;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;color:var(--mut);font-weight:700}
-.tabs button i{font-style:normal;font-size:21px;filter:grayscale(1);opacity:.7}
-.tabs button.on{color:var(--blue)}
-.tabs button.on i{filter:none;opacity:1}
-.modal{position:fixed;inset:0;background:var(--bg);z-index:10;display:none;overflow-y:auto;padding:calc(var(--st) + 14px) 16px calc(var(--sb) + 24px)}
-.modal.on{display:block}
-.note{border-inline-start:4px solid var(--line);padding:8px 12px;margin-bottom:8px;background:var(--card);border-radius:10px;font-size:14px;line-height:1.6}
-.note small{display:block;color:var(--mut);font-size:12px}
-.note.warn{border-color:var(--warn)}.note.err{border-color:var(--err)}.note.thx{border-color:var(--acc)}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14.5px}
-.kv span{color:var(--mut)}
-table{width:100%;border-collapse:collapse;font-size:13.5px}
-th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:center}
-th{color:var(--mut);font-weight:700;font-size:12px}
-td:first-child,th:first-child{text-align:start}
-.empty{color:var(--mut);text-align:center;padding:40px 10px;line-height:1.8}
-.toast{position:fixed;left:50%;bottom:calc(var(--sb) + 84px);transform:translateX(-50%);background:#111827ee;border:1px solid #334155;padding:11px 18px;border-radius:14px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;max-width:88vw;text-align:center}
-.toast.on{opacity:1}
-.lock{position:fixed;inset:0;background:var(--bg);z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px}
-.lock.on{display:flex}
-body.locked .page,body.locked .tabs,body.locked .modal{visibility:hidden}
-.lock input{width:200px;text-align:center;font-size:30px;letter-spacing:12px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;direction:ltr}
-.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
-.seg button{flex:1;padding:9px;border-radius:9px;font-size:14px;font-weight:700;color:var(--mut)}
-.seg button.on{background:var(--card2);color:var(--txt)}
-.viewer{position:fixed;inset:0;background:#000e;z-index:40;display:none;align-items:center;justify-content:center}
-.viewer.on{display:flex}
-.viewer img{max-width:100%;max-height:100%}
-</style>
+<link rel="preload" href="fonts/alexandria-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
 </head>
 <body class="locked">
 
-<!-- قفل -->
-<div class="lock on" id="lock">
-  <img src="icons/icon-180.png" style="width:72px;height:72px;border-radius:18px" alt="">
-  <div id="lockT" style="font-weight:700"></div>
-  <input id="lockIn" type="password" inputmode="numeric" maxlength="5" autocomplete="off">
-</div>
-
-<!-- الليلة -->
-<section class="page on" id="p-night">
-  <div class="top">
-    <div><h1 id="nTitle"></h1><small id="nSub"></small></div>
-    <div style="display:flex;gap:8px"><button class="ib" id="nPrev">‹</button><button class="ib" id="nNext">›</button></div>
+<!-- المناوبة -->
+<main class="page on" id="p-night">
+  <header class="sky" id="sky">
+    <div class="stars" aria-hidden="true"></div>
+    <div class="sky-in">
+      <div class="sky-top">
+        <button class="ib" id="nPrev" data-tl="prevDay"></button>
+        <label class="datebtn"><h1 id="nTitle"></h1><small id="nSub"></small><input type="date" id="nPick" data-tl="pickDay"></label>
+        <button class="ib" id="nNext" data-tl="nextDay"></button>
+      </div>
+      <div class="clock"><p id="ckMain"></p><p id="ckSub"></p></div>
+      <div class="arc" id="arc" aria-hidden="true"></div>
+      <button class="today" id="nToday" data-t="backToday" hidden></button>
+    </div>
+    <svg class="depot" viewBox="0 0 800 84" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <path d="M0 76H800V84H0zM40 76V44q32-10 64 0V76zM116 76V50q26-8 52 0V76zM206 76V38q40-12 80 0V76zM296 76V46q28-9 56 0V76zM180 76V20h3V76zM174 18h15v4h-15zM372 76V30h4V76zM430 76V30h4V76zM364 26h78v7h-78zM610 76V40q38-12 76 0V76zM698 76V48q28-9 56 0V76zM586 76V22h3V76zM580 20h15v4h-15z"/>
+      <path d="M462 50h70q9 0 9 9t-9 9h-70q-9 0-9-9t9-9zM546 52h13l9 10v9h-22zM456 69h110v4h-110z"/>
+      <circle cx="470" cy="73" r="5"/><circle cx="484" cy="73" r="5"/><circle cx="524" cy="73" r="5"/><circle cx="556" cy="73" r="5"/>
+      <g class="lamps"><circle cx="181.5" cy="24" r="2.5"/><circle cx="587.5" cy="26" r="2.5"/><circle cx="384" cy="35" r="2"/><circle cx="403" cy="35" r="2"/><circle cx="422" cy="35" r="2"/><rect x="558" y="55" width="5" height="5" rx="1"/></g>
+    </svg>
+  </header>
+  <div class="wrap night">
+    <div class="col">
+      <div id="nudge"></div>
+      <section class="rot" id="cyc"></section>
+      <section id="attBox">
+        <div class="hd"><h2 data-t="rep_att"></h2><button class="lnk" id="nAll"></button></div>
+        <div class="tally" id="tally"></div>
+        <div class="list" id="nList"></div>
+      </section>
+    </div>
+    <div class="col">
+      <section id="covBox"><div class="hd"><h2 data-t="coverage"></h2></div><div class="cov" id="cov"></div></section>
+      <section id="totBox"><div class="hd"><h2 data-t="output"></h2></div><div class="figs" id="figs"></div></section>
+      <section>
+        <div class="hd"><h2 data-t="events"></h2></div>
+        <form class="evform" id="evForm"><input type="time" id="evTime" data-tl="evTime"><input id="evText" data-ph="evPh" data-tl="evPh" autocomplete="off"><button class="ib solid" data-tl="evAdd" id="evAdd"></button></form>
+        <ol class="events" id="evList"></ol>
+      </section>
+      <section><div class="hd"><h2><label for="nNote" data-t="nightNotes"></label></h2></div><textarea id="nNote" rows="3"></textarea></section>
+      <div class="acts"><button class="btn" id="nPdf" data-t="pdfNight" data-i="file"></button><button class="btn s" id="nReport" data-t="nightReport" data-i="share"></button></div>
+    </div>
   </div>
-  <div class="cyc" id="cyc"></div>
-  <div class="stats">
-    <div class="stat"><b id="sPres">0</b><span data-t="present"></span></div>
-    <div class="stat"><b id="sAbs">0</b><span data-t="absentLeave"></span></div>
-    <div class="stat"><b id="sVou">0</b><span data-t="vouchers"></span></div>
-  </div>
-  <div id="nList"></div>
-  <div class="fld" style="margin-top:6px"><label data-t="nightNotes"></label><textarea id="nNote"></textarea></div>
-  <button class="btn" id="nPdf" data-t="pdfNight"></button>
-  <button class="btn s" id="nReport" data-t="nightReport"></button>
-</section>
+</main>
 
 <!-- الموظفون -->
-<section class="page" id="p-emps">
-  <div class="top"><div><h1 data-t="employees"></h1><small id="eCount"></small></div><button class="ib" id="eAdd" style="background:var(--blue);color:#082f49;font-weight:900">＋</button></div>
-  <div class="fld"><input id="eSearch" data-ph="search"></div>
-  <div id="eList"></div>
-</section>
+<main class="page" id="p-emps"><div class="wrap">
+  <header class="top"><div><h1 data-t="employees"></h1><small id="eCount"></small></div><button class="btn sm" id="eAdd" data-t="addEmp" data-i="plus"></button></header>
+  <input type="search" id="eSearch" data-ph="search" data-tl="search">
+  <div class="chips scroll" id="eRoles"></div>
+  <div class="list grid2" id="eList"></div>
+</div></main>
 
 <!-- التقارير -->
-<section class="page" id="p-rep">
-  <div class="top"><div><h1 data-t="reports"></h1><small id="rSub"></small></div>
-    <div style="display:flex;gap:8px"><button class="ib" id="rPrev">‹</button><button class="ib" id="rNext">›</button></div></div>
-  <div class="card" style="padding:6px 8px;overflow-x:auto"><table id="rTable"></table></div>
-  <button class="btn" id="rPdf" data-t="pdfMonth"></button>
-  <button class="btn s" id="rShare" data-t="shareReport"></button>
-</section>
+<main class="page" id="p-rep"><div class="wrap">
+  <header class="top"><div><h1 id="rTitle"></h1><small data-t="reports"></small></div><div class="pair"><button class="ib" id="rPrev" data-tl="prevMonth"></button><button class="ib" id="rNext" data-tl="nextMonth"></button></div></header>
+  <div id="rBody"></div>
+  <div class="acts three" id="rActs"><button class="btn" id="rPdf" data-t="pdfMonth" data-i="file"></button><button class="btn s" id="rCsv" data-t="csv" data-i="table"></button><button class="btn s" id="rShare" data-t="shareReport" data-i="share"></button></div>
+</div></main>
 
 <!-- الإعدادات -->
-<section class="page" id="p-set">
-  <div class="top"><h1 data-t="settings"></h1></div>
-  <div class="fld"><label data-t="language"></label><div class="seg" id="langSeg"><button data-l="ar">العربية</button><button data-l="en">English</button></div></div>
-  <div class="fld"><label data-t="cycleStart"></label><input type="date" id="sCycle" style="direction:ltr"></div>
-  <div class="fld"><label data-t="cycleLen"></label><input type="number" id="sLen" inputmode="numeric" style="direction:ltr"></div>
-  <div class="fld"><label data-t="shiftHours"></label><input id="sHours" style="direction:ltr"></div>
-  <div class="fld"><label data-t="supName"></label><input id="sSup"></div>
-  <div class="fld"><label data-t="siteName"></label><input id="sSite"></div>
-  <button class="btn g" id="sSave" data-t="save"></button>
-  <div class="sec" data-t="backup"></div>
-  <p style="color:var(--mut);font-size:13px;line-height:1.7;margin:0 4px 10px" data-t="backupHint"></p>
-  <button class="btn s" id="sExport" data-t="export"></button>
-  <button class="btn s" id="sImport" data-t="import"></button>
-  <input type="file" id="impFile" accept=".json,application/json" hidden>
-  <div style="text-align:center;color:#475569;font-size:12px;margin-top:22px">ZAR Shift · v11</div>
-</section>
+<main class="page" id="p-set"><div class="wrap narrow">
+  <header class="top"><h1 data-t="settings"></h1></header>
+  <h2 data-t="appearance"></h2>
+  <div class="panel">
+    <div class="opt"><span data-t="language"></span><div class="seg" id="langSeg"><button data-v="ar" lang="ar">العربية</button><button data-v="en" lang="en">English</button></div></div>
+    <div class="opt"><span data-t="theme"></span><div class="seg" id="themeSeg"><button data-v="dark" data-t="thDark"></button><button data-v="light" data-t="thLight"></button><button data-v="auto" data-t="thAuto"></button></div></div>
+  </div>
+  <h2 data-t="shiftSet"></h2>
+  <div class="panel">
+    <label class="opt"><span data-t="shStart"></span><input type="time" id="sFrom"></label>
+    <label class="opt"><span data-t="shEnd"></span><input type="time" id="sTo"></label>
+    <label class="opt"><span data-t="cycleStart"></span><input type="date" id="sCycle"></label>
+    <label class="opt"><span data-t="cycleLen"></span><input id="sLen" inputmode="numeric" maxlength="3"></label>
+  </div>
+  <h2 data-t="onReports"></h2>
+  <div class="panel">
+    <label class="opt col1"><span data-t="supName"></span><input id="sSup"></label>
+    <label class="opt col1"><span data-t="siteName"></span><input id="sSite"></label>
+  </div>
+  <h2 data-t="security"></h2>
+  <div class="panel"><button class="opt go" id="sPin"><span data-t="changePin"></span><i data-chev></i></button></div>
+  <h2 data-t="backup"></h2>
+  <p class="hint" data-t="backupHint"></p>
+  <p class="hint" id="lastBk"></p>
+  <div class="acts"><button class="btn" id="sExport" data-t="export" data-i="down"></button><button class="btn s" id="sImport" data-t="import" data-i="up"></button></div>
+  <p class="ver">ZAR Shift 12</p>
+</div></main>
 
-<!-- شريط التبويبات -->
 <nav class="tabs" id="tabs">
-  <button data-p="night" class="on"><i>🌆</i><span data-t="tNight"></span></button>
-  <button data-p="emps"><i>👥</i><span data-t="tEmps"></span></button>
-  <button data-p="rep"><i>📊</i><span data-t="tRep"></span></button>
-  <button data-p="set"><i>⚙️</i><span data-t="tSet"></span></button>
+  <button data-p="night" class="on" data-i="moon"><span data-t="tNight"></span></button>
+  <button data-p="emps" data-i="people"><span data-t="tEmps"></span></button>
+  <button data-p="rep" data-i="bars"><span data-t="tRep"></span></button>
+  <button data-p="set" data-i="gear"><span data-t="tSet"></span></button>
 </nav>
 
-<!-- نافذة موظف (عرض) -->
-<section class="modal" id="m-emp"></section>
-<!-- نافذة موظف (تعديل) -->
-<section class="modal" id="m-edit"></section>
+<dialog class="full" id="m-emp"></dialog>
+<dialog class="sheet" id="m-night"></dialog>
+<dialog class="full" id="m-edit"></dialog>
+<dialog class="full pdf" id="m-pdf">
+  <div class="pvbar"><button class="ib" id="pvClose" data-tl="close"></button><b id="pvTitle"></b><button class="btn sm" id="pvSave" data-t="pdfSave" data-i="share"></button></div>
+  <div id="pvPages"></div>
+</dialog>
+<dialog class="sheet" id="m-pin"></dialog>
+<dialog class="viewer" id="viewer"><img id="viewImg" alt=""></dialog>
+<dialog class="ask" id="ask"><p id="askT"></p><div class="pair"><button class="btn s" id="askNo" data-t="cancel"></button><button class="btn" id="askYes"></button></div></dialog>
 
-<section class="modal" id="m-pdf" style="padding:0;background:#334155">
-  <div style="position:sticky;top:0;z-index:2;background:#0b1120f2;padding:calc(var(--st) + 10px) 12px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)">
-    <button class="ib" id="pvClose">✕</button>
-    <div id="pvTitle" style="flex:1;font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
-    <button class="btn" id="pvSave" style="width:auto;margin:0;padding:10px 14px;font-size:14px" data-t="pdfSave"></button>
-  </div>
-  <div id="pvPages" style="padding:12px 10px calc(var(--sb) + 20px);overflow-x:auto"></div>
-</section>
-<div class="viewer" id="viewer"><img id="viewImg" alt=""></div>
-<div class="toast" id="toast"></div>
+<!-- القفل -->
+<dialog id="lock">
+  <img src="icons/icon-180.png" width="76" height="76" alt="ZAR Shift">
+  <p id="lockT" aria-live="polite"></p>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <div class="keys" id="keys" dir="ltr"></div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="impFile" accept=".json,application/json" hidden>
 <input type="file" id="camFile" accept="image/*" capture="environment" hidden>
 <input type="file" id="galFile" accept="image/*" hidden>
-
-<script>
-"use strict";
-// ======================= اللغة =======================
-const I18N = {
-  ar: {
-    tNight: "الشفت", tEmps: "الموظفون", tRep: "التقارير", tSet: "الإعدادات",
-    nightOf: "الشفت المسائي", present: "حاضر", absentLeave: "غائب / إجازة", vouchers: "فوجرات",
-    st_p: "حاضر", st_l: "متأخر", st_v: "إجازة", st_a: "غائب", st_k: "مريض",
-    w_vou: "فوجرات", w_aud: "تدقيق", w_wgt: "أوزان", post: "موقع الشفت", paper: "ورقة الشغل",
-    nightNotes: "ملاحظات الشفت", nightReport: "📤 تقرير الشفت (نص)",
-    noEmps: "لا يوجد موظفون بعد.<br>أضِفهم من تبويب «الموظفون».",
-    employees: "الموظفون", empCount: "عدد الموظفين: ", search: "بحث بالاسم…",
-    addEmp: "موظف جديد", editEmp: "تعديل الموظف", name: "الاسم الكامل", role: "الوظيفة", phone: "رقم الهاتف",
-    idno: "رقم البطاقة الوطنية", startDate: "تاريخ المباشرة", notes: "ملاحظات", photo: "الصورة",
-    takePhoto: "📷 التقاط صورة", fromGallery: "🖼️ من المعرض", save: "حفظ", cancel: "إلغاء", del: "حذف الموظف",
-    inactive: "موظف غير فعّال (منقول/مستقيل)", confirmDel: "هل تريد حذف هذا الموظف وكل سجلاته؟",
-    roles: { issue: "إصدار الفوجرات", audit: "حوضيات", wIn: "ميزان الدخول", wOut: "ميزان الخروج", other: "أخرى" },
-    thisMonth: "هذا الشهر", nights: "شفتات", log: "السجل", addNote: "＋ إضافة ملاحظة",
-    nk_note: "ملاحظة", nk_warn: "إنذار", nk_err: "خطأ", nk_thx: "شكر", noteText: "نص الملاحظة",
-    noNotes: "لا توجد ملاحظات", delNote: "هل تريد حذف هذه الملاحظة؟", info: "المعلومات", call: "📞 اتصال",
-    reports: "التقارير", monthOf: "شهر", emp: "الموظف", shareReport: "📤 مشاركة التقرير", noData: "لا توجد بيانات لهذا الشهر",
-    settings: "الإعدادات", language: "اللغة", cycleStart: "أول يوم في وجبتك الحالية", cycleLen: "طول الوجبة (أيام)",
-    pdfSave: "⬆️ حفظ / مشاركة", pdfZoom: "اضغط على الصفحة للتكبير",
-    pdfNight: "📄 تقرير الشفت PDF", pdfMonth: "📄 تقرير الشهر PDF (كل الموظفين)", pdfEmp: "📄 تقرير الموظف لهذا الشهر PDF", making: "جارٍ تجهيز التقرير…",
-    supName: "اسم المشرف (يظهر في التقارير)", siteName: "اسم الجهة / الموقع (يظهر في التقارير)", defSite: "إدخال المعلومات",
-    p_night: "تقرير الشفت المسائي", p_month: "التقرير الشهري للموظفين", p_emp: "التقرير الشهري للموظف", p_sup: "المشرف", p_sign: "توقيع المشرف", p_date: "التاريخ",
-    p_status: "الحالة", p_day: "اليوم", p_made: "أُعِدّ في", p_page: "صفحة", p_summary: "الملخّص", p_details: "التفاصيل اليومية", p_none: "لا توجد سجلات في هذا الشهر",
-    p_hours: "وقت الشفت", p_count: "عدد الموظفين", p_absent: "الغائبون",
-    shiftHours: "وقت الشفت", pin: "رمز القفل (اختياري)", pinPh: "اتركه فارغًا بلا قفل",
-    backup: "النسخ الاحتياطي", backupHint: "كل المعلومات محفوظة على هذا الجهاز فقط. صدّر نسخة احتياطية بين حين وآخر واحفظها في الملفات.",
-    export: "⬇️ تصدير نسخة احتياطية", import: "⬆️ استيراد نسخة احتياطية", importOk: "✓ تمّ الاستيراد", importConfirm: "سيستبدل الاستيراد كل البيانات الحالية. متابعة؟",
-    saved: "✓ تمّ الحفظ", enterPin: "أدخِل رمز القفل", wrongPin: "رمز غير صحيح",
-    cycOn: (d, n, end) => `اليوم <b>${d}</b> من <b>${n}</b> في وجبتك · تنتهي ${end}`,
-    cycOff: (start) => `أنت في الاستراحة · وجبتك القادمة تبدأ ${start}`,
-    cycNone: "حدّد أول يوم في وجبتك من الإعدادات لمتابعة الوجبات.",
-    nameReq: "اكتب الاسم", rep_title: "تقرير الشفت المسائي", rep_att: "الحضور", rep_work: "الشغل", rep_total: "المجموع", rep_notes: "ملاحظات",
-    m_title: "تقرير شهر", col_p: "حضور", col_a: "غياب", col_v: "إجازة", col_l: "تأخير",
-  },
-  en: {
-    tNight: "Shift", tEmps: "Staff", tRep: "Reports", tSet: "Settings",
-    nightOf: "Night shift", present: "Present", absentLeave: "Absent / Leave", vouchers: "Vouchers",
-    st_p: "Present", st_l: "Late", st_v: "Leave", st_a: "Absent", st_k: "Sick",
-    w_vou: "Vouchers", w_aud: "Audited", w_wgt: "Weighings", post: "Shift post", paper: "Work sheet",
-    nightNotes: "Shift notes", nightReport: "📤 Shift report (text)",
-    noEmps: "No staff yet.<br>Add them from the “Staff” tab.",
-    employees: "Staff", empCount: "Staff count: ", search: "Search by name…",
-    addEmp: "New employee", editEmp: "Edit employee", name: "Full name", role: "Role", phone: "Phone",
-    idno: "National ID no.", startDate: "Start date", notes: "Notes", photo: "Photo",
-    takePhoto: "📷 Take photo", fromGallery: "🖼️ From gallery", save: "Save", cancel: "Cancel", del: "Delete employee",
-    inactive: "Inactive (transferred / resigned)", confirmDel: "Delete this employee and all their records?",
-    roles: { issue: "Voucher issuing", audit: "Tankers", wIn: "Entry scale", wOut: "Exit scale", other: "Other" },
-    thisMonth: "This month", nights: "shifts", log: "Log", addNote: "＋ Add note",
-    nk_note: "Note", nk_warn: "Warning", nk_err: "Mistake", nk_thx: "Thanks", noteText: "Note text",
-    noNotes: "No notes", delNote: "Delete this note?", info: "Info", call: "📞 Call",
-    reports: "Reports", monthOf: "Month", emp: "Employee", shareReport: "📤 Share report", noData: "No data for this month",
-    settings: "Settings", language: "Language", cycleStart: "First day of your current rotation", cycleLen: "Rotation length (days)",
-    pdfSave: "⬆️ Save / Share", pdfZoom: "Tap a page to zoom",
-    pdfNight: "📄 Shift report PDF", pdfMonth: "📄 Monthly PDF (all staff)", pdfEmp: "📄 This month’s PDF", making: "Preparing report…",
-    supName: "Supervisor name (shown in reports)", siteName: "Site / department (shown in reports)", defSite: "Data Entry",
-    p_night: "Night shift report", p_month: "Monthly staff report", p_emp: "Employee monthly report", p_sup: "Supervisor", p_sign: "Supervisor signature", p_date: "Date",
-    p_status: "Status", p_day: "Day", p_made: "Generated", p_page: "Page", p_summary: "Summary", p_details: "Daily details", p_none: "No records this month",
-    p_hours: "Shift hours", p_count: "Staff", p_absent: "Absent",
-    shiftHours: "Shift hours", pin: "Lock PIN (optional)", pinPh: "Leave empty for no lock",
-    backup: "Backup", backupHint: "All data is stored on this device only. Export a backup now and then and keep it in Files.",
-    export: "⬇️ Export backup", import: "⬆️ Import backup", importOk: "✓ Imported", importConfirm: "Importing replaces all current data. Continue?",
-    saved: "✓ Saved", enterPin: "Enter PIN", wrongPin: "Wrong PIN",
-    cycOn: (d, n, end) => `Day <b>${d}</b> of <b>${n}</b> in your rotation · ends ${end}`,
-    cycOff: (start) => `You are off · next rotation starts ${start}`,
-    cycNone: "Set the first day of your rotation in Settings to track rotations.",
-    nameReq: "Enter the name", rep_title: "Night shift report", rep_att: "Attendance", rep_work: "Work", rep_total: "Total", rep_notes: "Notes",
-    m_title: "Monthly report", col_p: "Pres.", col_a: "Abs.", col_v: "Leave", col_l: "Late",
-  },
-};
-const SETKEY = "zarshift.set";
-const SET = Object.assign({ lang: "ar", cycle: "", len: 15, hours: "18:00 – 06:00", pin: "", sup: "", site: "" }, JSON.parse(localStorage.getItem(SETKEY) || "{}"));
-const saveSet = () => localStorage.setItem(SETKEY, JSON.stringify(SET));
-let L = I18N[SET.lang];
-const loc = () => SET.lang === "ar" ? "ar-IQ-u-nu-latn" : "en-GB";
-function applyLang() {
-  L = I18N[SET.lang];
-  document.documentElement.lang = SET.lang; document.documentElement.dir = SET.lang === "ar" ? "rtl" : "ltr";
-  document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = L[e.dataset.t]; });
-  document.querySelectorAll("[data-ph]").forEach((e) => { e.placeholder = L[e.dataset.ph]; });
-  // أسهم مرسومة (SVG) حتى ما يقلبها اتجاه النص العربي. السابق يشير لبداية السطر، والتالي لنهايته
-  const ar = SET.lang === "ar", arrow = (right) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${right ? "M9 5l7 7-7 7" : "M15 5l-7 7 7 7"}"/></svg>`;
-  ["nPrev", "rPrev"].forEach((i) => ($(i).innerHTML = arrow(ar))); ["nNext", "rNext"].forEach((i) => ($(i).innerHTML = arrow(!ar)));
-  document.querySelectorAll("#langSeg button").forEach((b) => b.classList.toggle("on", b.dataset.l === SET.lang));
-}
-
-// ======================= التخزين (IndexedDB) =======================
-let DB;
-function openDB() {
-  return new Promise((ok, no) => {
-    const r = indexedDB.open("zarshift", 1);
-    r.onupgradeneeded = () => { const d = r.result;
-      d.createObjectStore("emps", { keyPath: "id" }); d.createObjectStore("nights", { keyPath: "date" });
-      d.createObjectStore("notes", { keyPath: "id" }); d.createObjectStore("blobs", { keyPath: "id" }); };
-    r.onsuccess = () => ok(DB = r.result); r.onerror = () => no(r.error);
-  });
-}
-const tx = (st, mode, fn) => new Promise((ok, no) => { const t = DB.transaction(st, mode); const res = fn(t.objectStore(st)); t.oncomplete = () => ok(res && res.result !== undefined ? res.result : res); t.onerror = () => no(t.error); });
-const all = (st) => new Promise((ok, no) => { const r = DB.transaction(st).objectStore(st).getAll(); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
-const get = (st, k) => new Promise((ok, no) => { const r = DB.transaction(st).objectStore(st).get(k); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
-const put = (st, v) => tx(st, "readwrite", (s) => { s.put(v); });
-const del = (st, k) => tx(st, "readwrite", (s) => { s.delete(k); });
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-
-// ======================= أدوات =======================
-const $ = (id) => document.getElementById(id);
-const esc = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-let toastT; function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove("on"), 2000); }
-const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-const parseD = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
-const addDays = (s, n) => { const d = parseD(s); d.setDate(d.getDate() + n); return ymd(d); };
-const fmtD = (s, o) => parseD(s).toLocaleDateString(loc(), o || { weekday: "long", day: "numeric", month: "numeric" });
-const shiftDate = () => { const d = new Date(); if (d.getHours() < 12) d.setDate(d.getDate() - 1); return ymd(d); };   // الشفت الليلي يبدأ بالمساء
-const initials = (n) => (n || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("");
-const urls = {};
-async function blobURL(id) { if (!id) return ""; if (urls[id]) return urls[id]; const b = await get("blobs", id); return b ? (urls[id] = URL.createObjectURL(b.blob)) : ""; }
-function shrink(file, max = 1400) {
-  return new Promise((ok) => { const img = new Image(); img.onload = () => { const s = Math.min(1, max / Math.max(img.width, img.height));
-    const c = document.createElement("canvas"); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
-    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); c.toBlob(ok, "image/jpeg", 0.82); };
-    img.src = URL.createObjectURL(file); });
-}
-let pickCb = null;
-function pickImage(cam, cb) { pickCb = cb; const f = $(cam ? "camFile" : "galFile"); f.value = ""; f.click(); }
-["camFile", "galFile"].forEach((id) => $(id).addEventListener("change", async (e) => {
-  const f = e.target.files[0]; if (!f || !pickCb) return; const blob = await shrink(f); const bid = uid();
-  await put("blobs", { id: bid, blob }); const cb = pickCb; pickCb = null; cb(bid);
-}));
-async function viewImage(id) { $("viewImg").src = await blobURL(id); $("viewer").classList.add("on"); }
-$("viewer").onclick = () => $("viewer").classList.remove("on");
-async function share(text, title) {
-  try { if (navigator.share) { await navigator.share({ text, title }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
-  try { await navigator.clipboard.writeText(text); toast("✓ " + (SET.lang === "ar" ? "تمّ النسخ" : "Copied")); } catch (e) {}
-}
-
-// ======================= التبويبات =======================
-let curPage = "night";
-function go(p) { curPage = p; document.querySelectorAll(".page").forEach((s) => s.classList.toggle("on", s.id === "p-" + p));
-  document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.p === p)); render(); }
-$("tabs").onclick = (e) => { const b = e.target.closest("button"); if (b) go(b.dataset.p); };
-function render() { if (curPage === "night") renderNight(); if (curPage === "emps") renderEmps(); if (curPage === "rep") renderRep(); if (curPage === "set") renderSet(); }
-
-// ======================= الليلة =======================
-let nDate = shiftDate(), night = null, saveT;
-const postOf = (e, r) => r && (r.st === "p" || r.st === "l") ? (r.post || e.role || "") : (r && r.post) || "";
-const STS = ["p", "l", "v", "k", "a"];
-async function loadNight(d) { return (await get("nights", d)) || { date: d, e: {}, note: "" }; }
-let pendingSave = false;
-function saveNight() { pendingSave = true; clearTimeout(saveT); const n = night; saveT = setTimeout(() => { pendingSave = false; put("nights", n); }, 300); }
-function cycleHtml() {
-  if (!SET.cycle) return L.cycNone;
-  const n = +SET.len || 15, diff = Math.round((parseD(nDate) - parseD(SET.cycle)) / 864e5), per = n * 2;
-  const pos = ((diff % per) + per) % per;
-  if (pos < n) return L.cycOn(pos + 1, n, fmtD(addDays(nDate, n - pos - 1), { day: "numeric", month: "numeric" }));
-  return L.cycOff(fmtD(addDays(nDate, per - pos), { weekday: "long", day: "numeric", month: "numeric" }));
-}
-async function renderNight() {
-  if (!night || night.date !== nDate) { clearTimeout(saveT); if (night && pendingSave) await put("nights", night); night = await loadNight(nDate); }
-  const emps = (await all("emps")).filter((e) => e.active !== false).sort((a, b) => a.name.localeCompare(b.name, "ar"));
-  $("nTitle").textContent = L.nightOf + " " + fmtD(nDate);
-  $("nSub").textContent = (nDate === shiftDate() ? (SET.lang === "ar" ? "اليوم · " : "Today · ") : "") + SET.hours;
-  $("cyc").innerHTML = cycleHtml();
-  $("nNote").value = night.note || "";
-  if (!emps.length) { $("nList").innerHTML = `<div class="empty">${L.noEmps}</div>`; stats(emps); return; }
-  const html = [];
-  for (const e of emps) {
-    const r = night.e[e.id] || {}, av = e.photo ? `<img src="${await blobURL(e.photo)}">` : esc(initials(e.name));
-    const pp = r.paper ? `<img src="${await blobURL(r.paper)}">` : "📄";
-    const working = r.st === "p" || r.st === "l";
-    html.push(`<div class="card" data-e="${e.id}">
-      <div class="emp"><div class="av">${av}</div><div class="nm"><b>${esc(e.name)}</b><span>${esc(L.roles[e.role] || e.role || "")}</span></div></div>
-      <div class="chips">${STS.map((s) => `<button class="chip ${s} ${r.st === s ? "on" : ""}" data-st="${s}">${L["st_" + s]}</button>`).join("")}</div>
-      <div class="wrow ${working ? "on" : ""}"><select data-f="post"><option value="">${L.post}</option>${Object.keys(L.roles).map((k) => `<option value="${k}" ${postOf(e, r) === k ? "selected" : ""}>${L.roles[k]}</option>`).join("")}</select>
-        <button class="pp" data-paper="1" title="${L.paper}">${pp}</button></div>
-      <div class="work ${working ? "on" : ""}">
-        <div><label>${L.w_vou}</label><input data-f="vou" inputmode="numeric" value="${r.vou ?? ""}"></div>
-        <div><label>${L.w_aud}</label><input data-f="aud" inputmode="numeric" value="${r.aud ?? ""}"></div>
-        <div><label>${L.w_wgt}</label><input data-f="wgt" inputmode="numeric" value="${r.wgt ?? ""}"></div>
-      </div></div>`);
-  }
-  $("nList").innerHTML = html.join("");
-  stats(emps);
-}
-function stats(emps) {
-  const v = Object.entries(night.e).filter(([id]) => emps.some((e) => e.id === id)).map(([, r]) => r);
-  $("sPres").textContent = v.filter((r) => r.st === "p" || r.st === "l").length + "/" + emps.length;
-  $("sAbs").textContent = v.filter((r) => r.st === "a" || r.st === "v" || r.st === "k").length;
-  $("sVou").textContent = v.reduce((s, r) => s + (+r.vou || 0), 0);
-}
-$("nList").addEventListener("click", (ev) => {
-  const card = ev.target.closest("[data-e]"); if (!card) return; const id = card.dataset.e;
-  const r = night.e[id] = night.e[id] || {};
-  const ch = ev.target.closest("[data-st]");
-  if (ch) { r.st = r.st === ch.dataset.st ? "" : ch.dataset.st; saveNight(); renderNight(); return; }
-  if (ev.target.closest("[data-paper]")) {
-    if (r.paper) { viewImage(r.paper); return; }
-    pickImage(true, (bid) => { r.paper = bid; saveNight(); renderNight(); });
-  }
-});
-$("nList").addEventListener("input", (ev) => {
-  const f = ev.target.dataset.f; if (!f) return; const id = ev.target.closest("[data-e]").dataset.e;
-  const r = night.e[id] = night.e[id] || {};
-  r[f] = f === "post" ? ev.target.value : ev.target.value.replace(/[^\d]/g, ""); if (f !== "post") ev.target.value = r[f];
-  saveNight(); all("emps").then((e) => stats(e.filter((x) => x.active !== false)));
-});
-$("nList").addEventListener("change", (ev) => { if (ev.target.dataset.f === "post") ev.target.dispatchEvent(new Event("input", { bubbles: true })); });
-$("nNote").addEventListener("input", () => { night.note = $("nNote").value; saveNight(); });
-$("nPrev").onclick = () => { nDate = addDays(nDate, -1); renderNight(); };
-$("nNext").onclick = () => { nDate = addDays(nDate, 1); renderNight(); };
-$("nReport").onclick = async () => {
-  const emps = (await all("emps")).filter((e) => e.active !== false);
-  const lines = [`${L.rep_title} ${fmtD(nDate, { weekday: "long", year: "numeric", month: "numeric", day: "numeric" })}`, ""];
-  const by = {}; STS.forEach((s) => (by[s] = []));
-  emps.forEach((e) => { const r = night.e[e.id]; if (r && r.st) by[r.st].push({ e, r }); });
-  lines.push("— " + L.rep_att + " —");
-  STS.forEach((s) => { if (by[s].length) lines.push(`${L["st_" + s]} (${by[s].length}): ${by[s].map((x) => x.e.name).join("، ")}`); });
-  const w = [...by.p, ...by.l].filter((x) => x.r.vou || x.r.aud || x.r.wgt);
-  if (w.length) {
-    lines.push("", "— " + L.rep_work + " —");
-    w.forEach(({ e, r }) => lines.push(`${e.name}${postOf(e, r) ? " (" + L.roles[postOf(e, r)] + ")" : ""}: ` +
-      [r.vou && `${L.w_vou} ${r.vou}`, r.aud && `${L.w_aud} ${r.aud}`, r.wgt && `${L.w_wgt} ${r.wgt}`].filter(Boolean).join(" · ")));
-    const t = (k) => w.reduce((s, x) => s + (+x.r[k] || 0), 0);
-    lines.push(`${L.rep_total}: ${L.w_vou} ${t("vou")} · ${L.w_aud} ${t("aud")} · ${L.w_wgt} ${t("wgt")}`);
-  }
-  if (night.note) lines.push("", "— " + L.rep_notes + " —", night.note);
-  share(lines.join("\n"), L.rep_title);
-};
-
-// ======================= الموظفون =======================
-async function renderEmps() {
-  const q = $("eSearch").value.trim();
-  const emps = (await all("emps")).sort((a, b) => (a.active === false) - (b.active === false) || a.name.localeCompare(b.name, "ar"));
-  $("eCount").textContent = L.empCount + emps.filter((e) => e.active !== false).length;
-  const list = emps.filter((e) => !q || e.name.includes(q));
-  const html = [];
-  for (const e of list) {
-    const av = e.photo ? `<img src="${await blobURL(e.photo)}">` : esc(initials(e.name));
-    html.push(`<button class="card emp" style="width:100%;text-align:start;${e.active === false ? "opacity:.5" : ""}" data-open="${e.id}">
-      <div class="av">${av}</div><div class="nm"><b>${esc(e.name)}</b><span>${esc(L.roles[e.role] || "")}${e.phone ? " · " + esc(e.phone) : ""}</span></div><span style="color:var(--mut)">${SET.lang === "ar" ? "‹" : "›"}</span></button>`);
-  }
-  $("eList").innerHTML = html.join("") || `<div class="empty">${emps.length ? "—" : L.noEmps.split("<br>")[0]}</div>`;
-}
-$("eSearch").addEventListener("input", renderEmps);
-$("eList").onclick = (ev) => { const b = ev.target.closest("[data-open]"); if (b) openEmp(b.dataset.open); };
-$("eAdd").onclick = () => editEmp(null);
-
-async function openEmp(id) {
-  const e = await get("emps", id); if (!e) return;
-  const nights = await all("nights"), notes = (await all("notes")).filter((n) => n.emp === id).sort((a, b) => b.t - a.t);
-  const mon = ymd(new Date()).slice(0, 7), cnt = { p: 0, l: 0, v: 0, k: 0, a: 0 }; let vou = 0;
-  nights.filter((n) => n.date.startsWith(mon)).forEach((n) => { const r = n.e[id]; if (r && r.st) { cnt[r.st]++; vou += +r.vou || 0; } });
-  const av = e.photo ? `<img src="${await blobURL(e.photo)}">` : esc(initials(e.name));
-  const M = $("m-emp");
-  M.innerHTML = `<div class="top"><button class="ib" id="meBack">${SET.lang === "ar" ? "→" : "←"}</button><button class="ib" id="meEdit">✎</button></div>
-    <div style="text-align:center;margin-bottom:16px"><div class="av" style="width:96px;height:96px;font-size:32px;margin:0 auto 10px" id="meAv">${av}</div>
-      <h1 style="font-size:22px">${esc(e.name)}</h1><div style="color:var(--mut);margin-top:4px">${esc(L.roles[e.role] || "")}</div></div>
-    <div class="sec">${L.thisMonth}</div>
-    <div class="stats" style="grid-template-columns:repeat(4,1fr)">
-      <div class="stat"><b>${cnt.p + cnt.l}</b><span>${L.col_p}</span></div><div class="stat"><b>${cnt.a}</b><span>${L.col_a}</span></div>
-      <div class="stat"><b>${cnt.v + cnt.k}</b><span>${L.col_v}</span></div><div class="stat"><b>${vou}</b><span>${L.w_vou}</span></div></div>
-    <div class="sec">${L.info}</div>
-    <div class="card kv">${e.phone ? `<span>${L.phone}</span><b style="direction:ltr;text-align:start">${esc(e.phone)}</b>` : ""}
-      ${e.idno ? `<span>${L.idno}</span><b style="direction:ltr;text-align:start">${esc(e.idno)}</b>` : ""}
-      ${e.start ? `<span>${L.startDate}</span><b>${fmtD(e.start, { year: "numeric", month: "numeric", day: "numeric" })}</b>` : ""}
-      ${e.notes ? `<span>${L.notes}</span><b style="font-weight:500;white-space:pre-wrap">${esc(e.notes)}</b>` : ""}</div>
-    <button class="btn" id="mePdf">${L.pdfEmp}</button>
-    ${e.phone ? `<a class="btn s" style="display:block;text-align:center;text-decoration:none" href="tel:${esc(e.phone.replace(/[^\d+]/g, ""))}">${L.call}</a>` : ""}
-    <div class="sec">${L.log}</div>
-    <div class="card"><div class="seg" id="nkSeg">${["note", "warn", "err", "thx"].map((k, i) => `<button data-k="${k}" class="${i ? "" : "on"}">${L["nk_" + k]}</button>`).join("")}</div>
-      <div class="fld" style="margin:10px 0 0"><textarea id="nkText" placeholder="${L.noteText}" style="min-height:60px"></textarea></div>
-      <button class="btn" id="nkAdd" style="padding:12px">${L.addNote}</button></div>
-    ${notes.length ? notes.map((n) => `<div class="note ${n.k}" style="position:relative;padding-inline-end:44px"><button data-del="${n.id}" style="position:absolute;top:6px;inset-inline-end:6px;width:34px;height:34px;border-radius:50%;background:#1e293b;font-size:15px">🗑</button><small>${L["nk_" + n.k]} · ${new Date(n.t).toLocaleString(loc(), { year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" })}</small>${esc(n.text)}</div>`).join("") : `<div class="empty" style="padding:16px">${L.noNotes}</div>`}`;
-  M.classList.add("on"); M.scrollTop = 0;
-  $("meBack").onclick = () => { M.classList.remove("on"); render(); };
-  $("meEdit").onclick = () => editEmp(id);
-  $("mePdf").onclick = () => pdfRun(async () => [...(await empPages(e, ymd(new Date()).slice(0, 7)))], `${e.name} ${ymd(new Date()).slice(0, 7)}`);
-  if (e.photo) $("meAv").onclick = () => viewImage(e.photo);
-  let nk = "note";
-  $("nkSeg").onclick = (ev) => { const b = ev.target.closest("button"); if (!b) return; nk = b.dataset.k; $("nkSeg").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); };
-  M.querySelectorAll("[data-del]").forEach((b) => (b.onclick = async () => { if (!confirm(L.delNote)) return; await del("notes", b.dataset.del); openEmp(id); }));
-  $("nkAdd").onclick = async () => { const t = $("nkText").value.trim(); if (!t) return; await put("notes", { id: uid(), emp: id, k: nk, text: t, t: Date.now() }); openEmp(id); };
-}
-
-async function editEmp(id) {
-  const e = id ? await get("emps", id) : { id: uid(), name: "", role: "issue", phone: "", idno: "", start: "", notes: "", photo: "", active: true };
-  const M = $("m-edit");
-  const draw = async () => {
-    const av = e.photo ? `<img src="${await blobURL(e.photo)}">` : "👤";
-    M.innerHTML = `<div class="top"><h1>${id ? L.editEmp : L.addEmp}</h1><button class="ib" id="edX">✕</button></div>
-      <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px"><div class="av" style="width:80px;height:80px;font-size:34px">${av}</div>
-        <div style="flex:1;display:grid;gap:8px"><button class="btn s" style="padding:11px;font-size:14px;margin:0" id="edCam">${L.takePhoto}</button>
-        <button class="btn s" style="padding:11px;font-size:14px;margin:0" id="edGal">${L.fromGallery}</button></div></div>
-      <div class="fld"><label>${L.name}</label><input id="edName" value="${esc(e.name)}"></div>
-      <div class="fld"><label>${L.role}</label><select id="edRole">${Object.keys(L.roles).map((k) => `<option value="${k}" ${e.role === k ? "selected" : ""}>${L.roles[k]}</option>`).join("")}</select></div>
-      <div class="fld"><label>${L.phone}</label><input id="edPhone" type="tel" inputmode="tel" style="direction:ltr" value="${esc(e.phone)}"></div>
-      <div class="fld"><label>${L.idno}</label><input id="edId" inputmode="numeric" style="direction:ltr" value="${esc(e.idno)}"></div>
-      <div class="fld"><label>${L.startDate}</label><input id="edStart" type="date" style="direction:ltr" value="${esc(e.start)}"></div>
-      <div class="fld"><label>${L.notes}</label><textarea id="edNotes">${esc(e.notes)}</textarea></div>
-      <label style="display:flex;gap:10px;align-items:center;margin:4px 4px 14px;font-size:14px;color:var(--mut)"><input type="checkbox" id="edInact" ${e.active === false ? "checked" : ""} style="width:20px;height:20px">${L.inactive}</label>
-      <button class="btn g" id="edSave">${L.save}</button>
-      ${id ? `<button class="btn r" id="edDel">${L.del}</button>` : ""}`;
-    const keep = () => { e.name = $("edName").value.trim(); e.role = $("edRole").value; e.phone = $("edPhone").value.trim(); e.idno = $("edId").value.trim();
-      e.start = $("edStart").value; e.notes = $("edNotes").value.trim(); e.active = !$("edInact").checked; };
-    $("edX").onclick = () => M.classList.remove("on");
-    $("edCam").onclick = () => { keep(); pickImage(true, (b) => { e.photo = b; draw(); }); };
-    $("edGal").onclick = () => { keep(); pickImage(false, (b) => { e.photo = b; draw(); }); };
-    $("edSave").onclick = async () => { keep(); if (!e.name) { toast(L.nameReq); return; } await put("emps", e); M.classList.remove("on"); toast(L.saved);
-      if ($("m-emp").classList.contains("on")) openEmp(e.id); else render(); };
-    if (id) $("edDel").onclick = async () => { if (!confirm(L.confirmDel)) return; await del("emps", id);
-      for (const n of (await all("notes")).filter((n) => n.emp === id)) await del("notes", n.id);
-      M.classList.remove("on"); $("m-emp").classList.remove("on"); render(); };
-  };
-  await draw(); M.classList.add("on"); M.scrollTop = 0;
-  if (!id) setTimeout(() => $("edName").focus(), 300);
-}
-
-// ======================= التقارير =======================
-let rMonth = ymd(new Date()).slice(0, 7);
-async function monthData() {
-  const emps = (await all("emps")).sort((a, b) => a.name.localeCompare(b.name, "ar"));
-  const nights = (await all("nights")).filter((n) => n.date.startsWith(rMonth));
-  return emps.map((e) => { const c = { p: 0, l: 0, v: 0, k: 0, a: 0, vou: 0, aud: 0, wgt: 0 };
-    nights.forEach((n) => { const r = n.e[e.id]; if (r && r.st) { c[r.st]++; c.vou += +r.vou || 0; c.aud += +r.aud || 0; c.wgt += +r.wgt || 0; } });
-    return { e, c }; }).filter((x) => x.e.active !== false || Object.values(x.c).some(Boolean));
-}
-const monthName = () => { const [y, m] = rMonth.split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString(loc(), { month: "long", year: "numeric" }); };
-async function renderRep() {
-  $("rSub").textContent = L.monthOf + " " + monthName();
-  const rows = await monthData();
-  if (!rows.length) { $("rTable").innerHTML = `<tr><td class="empty">${L.noData}</td></tr>`; return; }
-  $("rTable").innerHTML = `<tr><th>${L.emp}</th><th>${L.col_p}</th><th>${L.col_l}</th><th>${L.col_a}</th><th>${L.col_v}</th><th>${L.w_vou}</th><th>${L.w_aud}</th><th>${L.w_wgt}</th></tr>` +
-    rows.map(({ e, c }) => `<tr><td>${esc(e.name)}</td><td>${c.p + c.l}</td><td>${c.l}</td><td style="color:${c.a ? "var(--err)" : "inherit"}">${c.a}</td><td>${c.v + c.k}</td><td><b>${c.vou}</b></td><td>${c.aud}</td><td>${c.wgt}</td></tr>`).join("");
-}
-$("rPrev").onclick = () => { const [y, m] = rMonth.split("-").map(Number); const d = new Date(y, m - 2, 1); rMonth = ymd(d).slice(0, 7); renderRep(); };
-$("rNext").onclick = () => { const [y, m] = rMonth.split("-").map(Number); const d = new Date(y, m, 1); rMonth = ymd(d).slice(0, 7); renderRep(); };
-$("rShare").onclick = async () => {
-  const rows = await monthData();
-  const lines = [`${L.m_title} ${monthName()}`, ""];
-  rows.forEach(({ e, c }) => lines.push(`${e.name}: ${L.col_p} ${c.p + c.l} · ${L.col_l} ${c.l} · ${L.col_a} ${c.a} · ${L.col_v} ${c.v + c.k} · ${L.w_vou} ${c.vou}${c.aud ? " · " + L.w_aud + " " + c.aud : ""}${c.wgt ? " · " + L.w_wgt + " " + c.wgt : ""}`));
-  share(lines.join("\n"), L.m_title);
-};
-
-// ======================= تقارير PDF =======================
-// كل صفحة تنرسم على canvas بحجم A4 (العربي ينرسم صح لأن المتصفح نفسه يرسم الخط)، وبعدين تنجمع بملف PDF
-const PW = 1240, PH = 1754, MG = 80, FONT = '-apple-system,"SF Arabic","Segoe UI",Tahoma,Arial,sans-serif';
-function Page(title, sub) {
-  const c = document.createElement("canvas"); c.width = PW; c.height = PH;
-  const x = c.getContext("2d"), rtl = SET.lang === "ar";
-  x.fillStyle = "#fff"; x.fillRect(0, 0, PW, PH); x.direction = rtl ? "rtl" : "ltr"; x.textBaseline = "middle";
-  const P = { c, x, rtl, y: 0 };
-  P.t = (s, X, Y, o = {}) => { x.font = `${o.b ? 700 : 400} ${o.s || 24}px ${FONT}`; x.fillStyle = o.c || "#0f172a"; x.textAlign = o.a || "start"; x.fillText(String(s), P.X(X), Y); };
-  P.X = (X) => rtl ? PW - X : X;                       // X من جهة بداية السطر
-  P.w = (s, o = {}) => { x.font = `${o.b ? 700 : 400} ${o.s || 24}px ${FONT}`; return x.measureText(String(s)).width; };
-  P.rect = (X, Y, W, H, fill, stroke) => { const rx = rtl ? PW - X - W : X; if (fill) { x.fillStyle = fill; x.fillRect(rx, Y, W, H); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = 1.5; x.strokeRect(rx, Y, W, H); } };
-  // الترويسة
-  x.fillStyle = "#1e3a8a"; x.fillRect(0, 0, PW, 150);
-  P.t(SET.site || L.defSite, MG, 52, { s: 26, c: "#c7d2fe", b: 1 });
-  P.t(title, MG, 102, { s: 40, c: "#fff", b: 1 });
-  P.t("ZAR Shift", PW - MG, 52, { s: 22, c: "#c7d2fe", a: "end" });
-  if (sub) P.t(sub, PW - MG, 102, { s: 26, c: "#fff", a: "end", b: 1 });
-  P.y = 190;
-  P.line = (txt, o = {}) => { P.t(txt, MG, P.y, o); P.y += (o.s || 24) + 18; };
-  P.wrap = (txt, maxW, o = {}) => { const out = []; String(txt).split("\n").forEach((par) => { let ln = ""; par.split(" ").forEach((w) => { const t = ln ? ln + " " + w : w; if (P.w(t, o) > maxW && ln) { out.push(ln); ln = w; } else ln = t; }); out.push(ln); }); return out; };
-  P.boxes = (items) => {                                // مربعات الأرقام
-    const n = items.length, gap = 14, W = (PW - 2 * MG - gap * (n - 1)) / n, H = n > 6 ? 104 : 120;
-    items.forEach(([lab, val, col], i) => { const X = MG + i * (W + gap); P.rect(X, P.y, W, H, "#f1f5f9", "#cbd5e1");
-      x.font = `700 44px ${FONT}`; x.fillStyle = col || "#0f172a"; x.textAlign = "center"; x.fillText(String(val), P.X(X + W / 2), P.y + 48);
-      x.font = `400 21px ${FONT}`; x.fillStyle = "#475569"; x.fillText(lab, P.X(X + W / 2), P.y + 92); });
-    P.y += H + 26;
-  };
-  P.head = (txt) => { P.rect(MG, P.y, 8, 34, "#1e3a8a"); P.t(txt, MG + 22, P.y + 17, { s: 28, b: 1 }); P.y += 56; };
-  P.foot = (pg) => { x.strokeStyle = "#cbd5e1"; x.beginPath(); x.moveTo(MG, PH - 90); x.lineTo(PW - MG, PH - 90); x.stroke();
-    P.t(`${L.p_made}: ${new Date().toLocaleString(loc(), { year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" })}`, MG, PH - 55, { s: 19, c: "#64748b" });
-    if (pg) P.t(pg, PW - MG, PH - 55, { s: 19, c: "#64748b", a: "end" }); };
-  P.sign = () => { const Y = Math.max(P.y + 50, PH - 300); P.t(`${L.p_sup}: ${SET.sup || "........................"}`, MG, Y, { s: 24, b: 1 });
-    P.t(`${L.p_sign}: ........................`, PW / 2, Y, { s: 24 }); P.t(`${L.p_date}: ......../......../........`, MG, Y + 60, { s: 24 }); };
-  return P;
-}
-// جدول يتوزع على صفحات حسب الحاجة. cols: [{h, w(نسبة), a}]
-function table(pages, mk, cols, rows, opt = {}) {
-  let P = pages[pages.length - 1];
-  const W = PW - 2 * MG, tw = cols.reduce((s, c) => s + c.w, 0), RH = opt.rh || 50, bottom = PH - 130 - (opt.reserve || 0);
-  const xs = []; let acc = MG; cols.forEach((c) => { const w = c.w / tw * W; xs.push([acc, w]); acc += w; });
-  const header = () => { P.rect(MG, P.y, W, RH, "#1e3a8a"); cols.forEach((c, i) => cell(c.h, i, P.y, { b: 1, c: "#fff", s: 21 })); P.y += RH; };
-  const cell = (v, i, Y, o) => { const [X, w] = xs[i], a = cols[i].a || "center";
-    let s = String(v == null ? "" : v); const f = { s: o.s || 22, b: o.b }; while (P.w(s, f) > w - 14 && s.length > 1) s = s.slice(0, -2) + "…";
-    P.t(s, a === "center" ? X + w / 2 : X + 10, Y + RH / 2, { ...f, c: o.c, a: a === "center" ? "center" : "start" }); };
-  header();
-  rows.forEach((r, ri) => {
-    if (P.y + RH > bottom) { P = mk(); pages.push(P); header(); }
-    P.rect(MG, P.y, W, RH, r.bg || (ri % 2 ? "#f8fafc" : "#fff"), "#e2e8f0");
-    r.v.forEach((v, i) => cell(v, i, P.y, { b: r.b && r.b.includes(i), c: r.c && r.c[i] }));
-    P.y += RH;
-  });
-  P.y += 24; return P;
-}
-const STC = { p: "#15803d", l: "#b45309", v: "#1d4ed8", k: "#7e22ce", a: "#b91c1c" };
-const dNum = (s) => fmtD(s, { year: "numeric", month: "numeric", day: "numeric" }), dDay = (s) => fmtD(s, { weekday: "long" });
-
-async function nightPages(date) {
-  const n = (night && night.date === date) ? night : await loadNight(date);
-  const emps = (await all("emps")).filter((e) => e.active !== false || (n.e[e.id] && n.e[e.id].st)).sort((a, b) => a.name.localeCompare(b.name, "ar"));
-  const mk = () => Page(L.p_night, dNum(date)); const pages = [mk()]; let P = pages[0];
-  P.line(`${dDay(date)} · ${L.p_hours}: ${SET.hours}${SET.sup ? " · " + L.p_sup + ": " + SET.sup : ""}`, { s: 24, c: "#334155" });
-  const rs = emps.map((e) => n.e[e.id] || {}), sum = (k) => rs.reduce((s, r) => s + (+r[k] || 0), 0);
-  P.boxes([[L.p_count, emps.length], [L.present, rs.filter((r) => r.st === "p" || r.st === "l").length, "#15803d"],
-    [L.absentLeave, rs.filter((r) => ["a", "v", "k"].includes(r.st)).length, "#b91c1c"], [L.w_vou, sum("vou")], [L.w_aud, sum("aud")], [L.w_wgt, sum("wgt")]]);
-  P.head(L.rep_att);
-  P = table(pages, mk, [{ h: "#", w: 4 }, { h: L.emp, w: 26, a: "start" }, { h: L.role, w: 16 }, { h: L.p_status, w: 10 }, { h: L.post, w: 16 }, { h: L.w_vou, w: 10 }, { h: L.w_aud, w: 9 }, { h: L.w_wgt, w: 9 }],
-    emps.map((e, i) => { const r = n.e[e.id] || {}; return { v: [i + 1, e.name, L.roles[e.role] || "", r.st ? L["st_" + r.st] : "—", postOf(e, r) ? L.roles[postOf(e, r)] : "", r.vou || "", r.aud || "", r.wgt || ""], c: [, , , r.st ? STC[r.st] : "#94a3b8"], b: [3] }; })
-      .concat([{ v: ["", L.rep_total, "", "", "", sum("vou"), sum("aud"), sum("wgt")], bg: "#e0e7ff", b: [1, 5, 6, 7] }]), { reserve: 0 });
-  if (n.note) { if (P.y > PH - 500) { P = mk(); pages.push(P); } P.head(L.nightNotes); P.wrap(n.note, PW - 2 * MG, { s: 24 }).forEach((l) => P.line(l, { s: 24 })); }
-  if (P.y > PH - 210) { P = mk(); pages.push(P); }
-  P.sign(); return pages;
-}
-async function empPages(e, month) {
-  const nights = (await all("nights")).filter((n) => n.date.startsWith(month) && n.e[e.id] && n.e[e.id].st).sort((a, b) => a.date.localeCompare(b.date));
-  const notes = (await all("notes")).filter((n) => n.emp === e.id && ymd(new Date(n.t)).startsWith(month)).sort((a, b) => a.t - b.t);
-  const [y, m] = month.split("-").map(Number), mName = new Date(y, m - 1, 1).toLocaleDateString(loc(), { month: "long", year: "numeric" });
-  const mk = () => Page(L.p_emp, mName); const pages = [mk()]; let P = pages[0];
-  // صورة وبيانات الموظف
-  const x = P.x; let ph = null; if (e.photo) { try { ph = await createImageBitmap((await get("blobs", e.photo)).blob); } catch (er) {} }
-  const S = 120, px = P.rtl ? PW - MG - S : MG;
-  x.save(); x.beginPath(); x.arc(px + S / 2, P.y + S / 2, S / 2, 0, Math.PI * 2); x.clip();
-  if (ph) { const k = Math.max(S / ph.width, S / ph.height); x.drawImage(ph, px + (S - ph.width * k) / 2, P.y + (S - ph.height * k) / 2, ph.width * k, ph.height * k); }
-  else { x.fillStyle = "#e2e8f0"; x.fillRect(px, P.y, S, S); }
-  x.restore();
-  const tx = MG + S + 30; P.t(e.name, tx, P.y + 22, { s: 34, b: 1 });
-  P.t([L.roles[e.role], e.phone, e.idno && (L.idno + ": " + e.idno)].filter(Boolean).join("   ·   "), tx, P.y + 66, { s: 22, c: "#475569" });
-  if (e.start) P.t(`${L.startDate}: ${dNum(e.start)}`, tx, P.y + 102, { s: 22, c: "#475569" });
-  P.y += S + 30;
-  const c = { p: 0, l: 0, v: 0, k: 0, a: 0 }, sum = { vou: 0, aud: 0, wgt: 0 };
-  nights.forEach((n) => { const r = n.e[e.id]; c[r.st]++; ["vou", "aud", "wgt"].forEach((k) => (sum[k] += +r[k] || 0)); });
-  P.head(L.p_summary);
-  P.boxes([[L.col_p, c.p + c.l, "#15803d"], [L.col_l, c.l, "#b45309"], [L.col_a, c.a, "#b91c1c"], [L.col_v, c.v + c.k, "#1d4ed8"], [L.w_vou, sum.vou], [L.w_aud, sum.aud], [L.w_wgt, sum.wgt]]);
-  P.head(L.p_details);
-  if (!nights.length) P.line(L.p_none, { s: 24, c: "#64748b" });
-  else P = table(pages, mk, [{ h: L.p_date, w: 16 }, { h: L.p_day, w: 16 }, { h: L.p_status, w: 14 }, { h: L.post, w: 22 }, { h: L.w_vou, w: 10 }, { h: L.w_aud, w: 10 }, { h: L.w_wgt, w: 10 }],
-    nights.map((n) => { const r = n.e[e.id]; return { v: [dNum(n.date), dDay(n.date), L["st_" + r.st], postOf(e, r) ? L.roles[postOf(e, r)] : "", r.vou || "", r.aud || "", r.wgt || ""], c: [, , STC[r.st]], b: [2] }; })
-      .concat([{ v: [L.rep_total, "", "", "", sum.vou, sum.aud, sum.wgt], bg: "#e0e7ff", b: [0, 4, 5, 6] }]), { rh: nights.length > 24 ? 27 : 36 });
-  if (notes.length) {
-    if (P.y > PH - 450) { P = mk(); pages.push(P); }
-    P.head(L.log);
-    for (const nt of notes) { const lines = P.wrap(`${L["nk_" + nt.k]} (${new Date(nt.t).toLocaleDateString(loc())}): ${nt.text}`, PW - 2 * MG, { s: 22 });
-      if (P.y + lines.length * 40 > PH - 330) { P = mk(); pages.push(P); }
-      lines.forEach((l) => P.line(l, { s: 22, c: nt.k === "err" || nt.k === "warn" ? "#b91c1c" : nt.k === "thx" ? "#15803d" : "#0f172a" })); }
-  }
-  if (P.y > PH - 210) { P = mk(); pages.push(P); }
-  P.sign(); return pages;
-}
-async function monthPages(month) {
-  const rows = await monthData(), mName = monthName();
-  const mk = () => Page(L.p_month, mName); const pages = [mk()]; let P = pages[0];
-  const t = rows.reduce((s, { c }) => (["p", "l", "a", "v", "k", "vou", "aud", "wgt"].forEach((k) => (s[k] = (s[k] || 0) + c[k])), s), {});
-  P.boxes([[L.p_count, rows.length], [L.col_p, (t.p || 0) + (t.l || 0), "#15803d"], [L.col_a, t.a || 0, "#b91c1c"], [L.w_vou, t.vou || 0], [L.w_aud, t.aud || 0], [L.w_wgt, t.wgt || 0]]);
-  P.head(L.p_summary);
-  P = table(pages, mk, [{ h: "#", w: 5 }, { h: L.emp, w: 31, a: "start" }, { h: L.col_p, w: 9 }, { h: L.col_l, w: 9 }, { h: L.col_a, w: 9 }, { h: L.col_v, w: 9 }, { h: L.w_vou, w: 10 }, { h: L.w_aud, w: 9 }, { h: L.w_wgt, w: 9 }],
-    rows.map(({ e, c }, i) => ({ v: [i + 1, e.name, c.p + c.l, c.l, c.a, c.v + c.k, c.vou, c.aud, c.wgt], c: [, , , , c.a ? "#b91c1c" : null], b: [6] })));
-  P.sign();
-  for (const { e } of rows) pages.push(...(await empPages(e, month)));
-  return pages;
-}
-// يجمع صفحات canvas بملف PDF (صور JPEG داخل صفحات A4)
-async function toPDF(pages) {
-  const enc = new TextEncoder(), parts = [], xref = []; let off = 0;
-  const push = (d) => { const b = typeof d === "string" ? enc.encode(d) : d; parts.push(b); off += b.length; };
-  const imgs = [];
-  for (const P of pages) imgs.push(new Uint8Array(await (await new Promise((r) => P.c.toBlob(r, "image/jpeg", 0.88))).arrayBuffer()));
-  const N = pages.length;
-  push("%PDF-1.4\n");
-  xref[1] = off; push("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
-  xref[2] = off; push(`2 0 obj\n<< /Type /Pages /Kids [${pages.map((_, i) => `${3 + i * 3} 0 R`).join(" ")}] /Count ${N} >>\nendobj\n`);
-  pages.forEach((P, i) => {
-    const o = 3 + i * 3, cs = "q 595.28 0 0 841.89 0 0 cm /Im0 Do Q";
-    xref[o] = off; push(`${o} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ${o + 2} 0 R >> >> /Contents ${o + 1} 0 R >>\nendobj\n`);
-    xref[o + 1] = off; push(`${o + 1} 0 obj\n<< /Length ${cs.length} >>\nstream\n${cs}\nendstream\nendobj\n`);
-    xref[o + 2] = off; push(`${o + 2} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${P.c.width} /Height ${P.c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgs[i].length} >>\nstream\n`);
-    push(imgs[i]); push("\nendstream\nendobj\n");
-  });
-  const xs = off, n = 3 + N * 3;
-  push(`xref\n0 ${n}\n0000000000 65535 f \n` + Array.from({ length: n - 1 }, (_, i) => String(xref[i + 1]).padStart(10, "0") + " 00000 n \n").join(""));
-  push(`trailer\n<< /Size ${n} /Root 1 0 R >>\nstartxref\n${xs}\n%%EOF`);
-  return new Blob(parts, { type: "application/pdf" });
-}
-let pdfBusy = false, pvFile = null, pvPromise = null;
-async function pdfRun(build, name) {
-  if (pdfBusy) return; pdfBusy = true; toast(L.making);
-  try {
-    const pages = await build();
-    pages.forEach((P, i) => P.foot(pages.length > 1 ? `${L.p_page} ${i + 1} / ${pages.length}` : ""));
-    // نعرض الصفحات قبال المستخدم فورًا، والملف ينجهز بالخلفية للحفظ
-    const box = $("pvPages"); box.innerHTML = "";
-    for (const P of pages) {
-      const img = new Image(); img.src = URL.createObjectURL(await new Promise((r) => P.c.toBlob(r, "image/jpeg", 0.9)));
-      img.style.cssText = "display:block;width:100%;margin:0 auto 12px;background:#fff;box-shadow:0 4px 18px #0006;border-radius:4px";
-      img.onclick = () => { const z = img.dataset.z === "1"; img.dataset.z = z ? "" : "1"; img.style.width = z ? "100%" : "230%"; img.style.maxWidth = "none"; };
-      box.appendChild(img);
-    }
-    box.insertAdjacentHTML("beforeend", `<div style="text-align:center;color:#cbd5e1;font-size:12.5px">${L.pdfZoom}</div>`);
-    $("toast").classList.remove("on"); $("pvTitle").textContent = name; $("m-pdf").classList.add("on"); $("m-pdf").scrollTop = 0;
-    pvFile = null;
-    pvPromise = toPDF(pages).then((b) => (pvFile = new File([b], name.replace(/[\\/:*?"<>|]/g, "-") + ".pdf", { type: "application/pdf" })));
-    window.__lastPdf = pvPromise;
-  } catch (e) { toast("✗ " + (e && e.message || e)); }
-  finally { pdfBusy = false; }
-}
-$("pvClose").onclick = () => { $("m-pdf").classList.remove("on"); $("pvPages").querySelectorAll("img").forEach((i) => URL.revokeObjectURL(i.src)); $("pvPages").innerHTML = ""; };
-$("pvSave").onclick = async () => {
-  const file = pvFile || await pvPromise; if (!file) return;
-  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
-  const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; a.click();
-};
-$("nPdf").onclick = () => pdfRun(() => nightPages(nDate), `${L.p_night} ${nDate}`);
-$("rPdf").onclick = () => pdfRun(() => monthPages(rMonth), `${L.p_month} ${rMonth}`);
-
-// ======================= الإعدادات =======================
-function renderSet() { $("sCycle").value = SET.cycle; $("sLen").value = SET.len; $("sHours").value = SET.hours; $("sSup").value = SET.sup || ""; $("sSite").value = SET.site || ""; applyLang(); }
-$("langSeg").onclick = (ev) => { const b = ev.target.closest("button"); if (!b) return; SET.lang = b.dataset.l; saveSet(); applyLang(); };
-$("sSave").onclick = () => { SET.cycle = $("sCycle").value; SET.len = Math.max(1, +$("sLen").value || 15); SET.hours = $("sHours").value.trim() || SET.hours; SET.sup = $("sSup").value.trim(); SET.site = $("sSite").value.trim(); saveSet(); toast(L.saved); };
-const b64 = (blob) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });
-$("sExport").onclick = async () => {
-  const blobs = await all("blobs");
-  const data = { app: "zarshift", v: 1, at: Date.now(), set: SET, emps: await all("emps"), nights: await all("nights"), notes: await all("notes"),
-    blobs: await Promise.all(blobs.map(async (b) => ({ id: b.id, d: await b64(b.blob) }))) };
-  const file = new File([JSON.stringify(data)], `zarshift-backup-${ymd(new Date())}.json`, { type: "application/json" });
-  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
-  const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; a.click();
-};
-$("sImport").onclick = () => { $("impFile").value = ""; $("impFile").click(); };
-$("impFile").onchange = async (ev) => {
-  const f = ev.target.files[0]; if (!f) return;
-  try {
-    const d = JSON.parse(await f.text()); if (d.app !== "zarshift") throw 0;
-    if (!confirm(L.importConfirm)) return;
-    for (const st of ["emps", "nights", "notes", "blobs"]) await tx(st, "readwrite", (s) => { s.clear(); });
-    for (const x of d.emps) await put("emps", x); for (const x of d.nights) await put("nights", x); for (const x of d.notes) await put("notes", x);
-    for (const b of d.blobs) await put("blobs", { id: b.id, blob: await (await fetch(b.d)).blob() });
-    night = null; Object.assign(SET, d.set || {}); saveSet(); applyLang(); toast(L.importOk); renderSet();
-  } catch (e) { toast("✗"); }
-};
-
-// ======================= القفل والتشغيل =======================
-// القفل: الرمز محفوظ كبصمة (SHA-256) مو كرقم صريح
-const PIN_HASH = "e9d3050c7b2fa5fcabdf9fccdf6d6eb4af75a0c40d023e7ed76473cce5776950", PIN_LEN = 5;
-async function pinOk(v) {
-  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("zarshift:" + v));
-  return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("") === PIN_HASH;
-}
-function lockUp() {
-  document.body.classList.add("locked"); $("lockT").textContent = L.enterPin; $("lock").classList.add("on"); $("lockIn").value = "";
-  setTimeout(() => $("lockIn").focus(), 200);
-}
-$("lockIn").addEventListener("input", async () => { const v = $("lockIn").value.replace(/\D/g, ""); $("lockIn").value = v;
-  if (v.length < PIN_LEN) return;
-  if (await pinOk(v)) { $("lock").classList.remove("on"); document.body.classList.remove("locked"); $("lockIn").blur(); render(); }
-  else { $("lockT").textContent = L.wrongPin; $("lockIn").value = ""; } });
-let hiddenAt = 0;
-document.addEventListener("visibilitychange", () => { if (document.hidden) { hiddenAt = Date.now(); if (pendingSave) { clearTimeout(saveT); pendingSave = false; put("nights", night); } }
-  else { if (Date.now() - hiddenAt > 30000) lockUp(); if (curPage === "night" && nDate !== shiftDate() && Date.now() - hiddenAt > 3600000) { nDate = shiftDate(); render(); } } });
-
-(async () => {
-  applyLang(); await openDB(); lockUp(); render();
-  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-})();
-</script>
+<script src="app.js"></script>
 </body>
 </html>
