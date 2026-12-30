@@ -701,7 +701,7 @@ $("impFile").onchange = async (ev) => {
     const blobs = await Promise.all(d.blobs.map(async (b) => { if (!/^data:image\//.test(b.d)) throw 0; return { id: b.id, blob: await (await fetch(b.d)).blob() }; }));
     if (!await ask(L.importConfirm, L.import)) return;
     await store.replace({ emps: d.emps, nights: d.nights, notes: d.notes, blobs });
-    const { pinHash, pin, faceId, ...set } = d.set || {}; Object.assign(SET, set); if (!I18N[SET.lang]) SET.lang = "ar"; saveSet();
+    const { pinHash, pin, faceId, ...set } = d.set || {}; Object.assign(SET, set); if (!I18N[SET.lang]) SET.lang = "ar"; if (SET.link) SET.link.seq = 0; saveSet();   // تُجلب المستندات المباشرة من جديد
     urls = {}; night = null; applyTheme(); renderSet(); toast(L.importOk);
   } catch (e) { toast(L.importBad); }
 };
