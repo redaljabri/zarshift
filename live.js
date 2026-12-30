@@ -3,6 +3,7 @@
 // كل لابتوب يرسل ورقته مشفرة بمفتاح هذا الهاتف إلى الوسيط، والهاتف وحده يفكها. SET.link = { url, tok, room, pub, prv, seq }
 const LIVE_EVERY = 5000, b64u = (b) => { let s = ""; for (const x of new Uint8Array(b)) s += String.fromCharCode(x); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
 const ub64 = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+const RELAY = "https://zarshift-live.aliredafui.workers.dev";   // يظهر جاهزًا في الإعدادات
 const EC = { name: "ECDH", namedCurve: "P-256" };
 let liveState = "", liveBusy = false, liveKey = null;
 
@@ -172,7 +173,7 @@ function liveOfEmp(id, emps) {
 // ----- الإعدادات
 function drawLiveSet() {
   const K = SET.link; $("lvSet").innerHTML = K ? `<p class="opt"><span>${liveState === "net" ? L.lvOff : L.lvOn}</span><i class="lv ${liveState || "wait"}"></i></p><button class="opt go" data-a="code"><span>${L.lvCode}</span>${ic("share")}</button><button class="opt go" data-a="off"><span>${L.lvUnlink}</span></button>`
-    : `<label class="opt col1"><span>${L.lvUrl}</span><input id="lvUrl" dir="ltr" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="zarshift-live.….workers.dev"></label><button class="opt go" data-a="on"><span>${L.lvLink}</span></button>`;
+    : `<label class="opt col1"><span>${L.lvUrl}</span><input id="lvUrl" dir="ltr" inputmode="url" autocapitalize="off" autocomplete="off" value="${RELAY}"></label><button class="opt go" data-a="on"><span>${L.lvLink}</span></button>`;
   $("lvHint").textContent = K ? K.old ? L.lvOld : L.lvHintOn : L.lvHint;
 }
 $("lvSet").onclick = async (ev) => {
