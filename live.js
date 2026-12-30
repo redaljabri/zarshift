@@ -28,14 +28,14 @@ async function liveConnect(raw) {
 }
 
 // ----- توزيع الأوراق على المناوبات
-// المستند يتبع المناوبة التي سُجّل فيها، ونسمح بساعتين قبلها وبعدها لمن أغلب عمله داخلها
+// المستند يتبع المناوبة التي سُجّل فيها، مع نصف ساعة قبلها وبعدها (5:30 مساءً إلى 6:30 صباحًا)
+const LIVE_PAD = 30 * 6e4;
 function nightSpan(date) { const [a, b] = hoursOf(), at = (hm) => { const d = parseD(date), [h, m] = hm.split(":").map(Number); d.setHours(h, m); return d; }; const s = at(a), e = at(b); if (e <= s) e.setDate(e.getDate() + 1); return [+s, +e]; }
 function liveSplit(sh) {
   const out = {}; if (!sh.items.length) return out;
   const ts = sh.items.map((x) => x[1]), last = ymd(new Date(Math.max(...ts)));
   for (let d = addDays(ymd(new Date(Math.min(...ts))), -1), i = 0; d <= last && i < 40; d = addDays(d, 1), i++) {
-    const [s, e] = nightSpan(d), core = sh.items.filter((x) => x[1] >= s && x[1] <= e), near = sh.items.filter((x) => (x[1] < s && x[1] >= s - 72e5) || (x[1] > e && x[1] <= e + 72e5));
-    if (core.length) out[d] = core.length > near.length ? sh.items.filter((x) => core.includes(x) || near.includes(x)) : core;
+    const [s, e] = nightSpan(d), it = sh.items.filter((x) => x[1] >= s - LIVE_PAD && x[1] <= e + LIVE_PAD); if (it.length) out[d] = it;
   }
   return out;
 }
