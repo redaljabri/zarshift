@@ -14,7 +14,7 @@ async function liveOpen(body) {
   const key = await crypto.subtle.importKey("raw", await crypto.subtle.digest("SHA-256", bits), "AES-GCM", false, ["decrypt"]);
   const d = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct)));
   if (typeof d.id !== "string" || !Array.isArray(d.items)) throw 0;
-  return { id: d.id, start: +d.start || 0, name: String(d.name || "").slice(0, 60), emp: typeof d.emp === "string" ? d.emp.slice(0, 40) : "", items: d.items.filter((x) => Array.isArray(x) && x[0] && +x[1]).map(([n, t]) => [latin(n).slice(0, 24), +t]) };
+  return { id: d.id, start: +d.start || 0, in: +d.in || 0, out: +d.out || 0, name: String(d.name || "").slice(0, 60), emp: typeof d.emp === "string" ? d.emp.slice(0, 40) : "", items: d.items.filter((x) => Array.isArray(x) && x[0] && +x[1]).map(([n, t]) => [latin(n).slice(0, 24), +t]) };
 }
 const liveCode = () => { const K = SET.link; return `ZS1.${K.pub}.${K.room}.${b64u(new TextEncoder().encode(K.url))}`; };
 const liveGet = async (url, tok, after) => { const r = await fetch(`${url}/read?after=${after}`, { headers: { Authorization: "Bearer " + tok }, cache: "no-store", signal: AbortSignal.timeout(12000) }); if (!r.ok) throw new Error("net"); return r.json(); };
@@ -27,18 +27,11 @@ async function liveConnect(raw) {
   await liveGet(url, tok, 0); SET.link = link; saveSet(); liveState = "ok";
 }
 
-// ----- توزيع الأوراق على المناوبات
-// المستند يتبع المناوبة التي سُجّل فيها، مع نصف ساعة قبلها وبعدها (5:30 مساءً إلى 6:30 صباحًا)
-const LIVE_PAD = 30 * 6e4;
-function nightSpan(date) { const [a, b] = hoursOf(), at = (hm) => { const d = parseD(date), [h, m] = hm.split(":").map(Number); d.setHours(h, m); return d; }; const s = at(a), e = at(b); if (e <= s) e.setDate(e.getDate() + 1); return [+s, +e]; }
-function liveSplit(sh) {
-  const out = {}; if (!sh.items.length) return out;
-  const ts = sh.items.map((x) => x[1]), last = ymd(new Date(Math.max(...ts)));
-  for (let d = addDays(ymd(new Date(Math.min(...ts))), -1), i = 0; d <= last && i < 40; d = addDays(d, 1), i++) {
-    const [s, e] = nightSpan(d), it = sh.items.filter((x) => x[1] >= s - LIVE_PAD && x[1] <= e + LIVE_PAD); if (it.length) out[d] = it;
-  }
-  return out;
-}
+// ----- توزيع الدفاتر على المناوبات
+// الدفتر كله لمناوبة واحدة هي التي فُتح فيها، من اختيار الموظف اسمه إلى إغلاقه، مهما تأخر
+const LIVE_MAX = 16 * 36e5;
+function liveDate(sh) { const t = sh.in || sh.start || (sh.items[0] && sh.items[0][1]); if (!t || !(sh.in || sh.items.length)) return ""; const d = new Date(t); if (d.getHours() < 12) d.setDate(d.getDate() - 1); return ymd(d); }
+const liveIsOpen = (s) => !!s.in && !s.out && Date.now() - s.in < LIVE_MAX;
 // الاسم المكتوب على اللابتوب قد يكون الاسم الأول فقط
 function liveWho(name, emps) {
   const k = fold(name).trim().replace(/\s+/g, " "); if (!k) return "";
@@ -55,17 +48,17 @@ function liveApply(n, emps) {
   const got = {}; liveSheets(n).forEach((s) => { const id = liveWhoOf(s, emps); if (id) (got[id] = got[id] || new Set()) && s.items.forEach((x) => got[id].add(x[0])); });
   for (const id of new Set([...Object.keys(got), ...Object.keys(n.e)])) {
     const c = got[id] ? got[id].size : 0, r = n.e[id] || (n.e[id] = {});
-    if (c) { if (!r.st && !r.aSt) { r.st = "p"; r.aSt = 1; } if (!r.vou || r.vou === r.aVou) r.vou = r.aVou = String(c); }
+    if (got[id]) { if (!r.st && !r.aSt) { r.st = "p"; r.aSt = 1; } if (!r.vou || r.vou === r.aVou) r.vou = r.aVou = c ? String(c) : ""; }
     else { if (r.aVou !== undefined) { if (r.vou === r.aVou) r.vou = ""; delete r.aVou; } if (r.aSt) { if (r.st === "p") r.st = ""; delete r.aSt; } }
   }
 }
 async function liveStore(sheets) {
-  const emps = await all("emps"), dates = new Set(), parts = sheets.map((s) => [s, liveSplit(s)]), ids = new Set(sheets.map((s) => s.id));
-  parts.forEach(([, p]) => Object.keys(p).forEach((d) => dates.add(d)));
+  const emps = await all("emps"), dates = new Set(), parts = sheets.map((s) => [s, liveDate(s)]), ids = new Set(sheets.map((s) => s.id));
+  parts.forEach(([, p]) => p && dates.add(p));
   (await all("nights")).forEach((n) => { if (n.live && Object.keys(n.live).some((k) => ids.has(k))) dates.add(n.date); });
   for (const d of dates) {
     const cur = night && night.date === d ? night : null, n = cur || await loadNight(d); n.live = n.live || {};
-    for (const [s, p] of parts) if (p[d]) n.live[s.id] = { name: s.name, emp: s.emp, items: p[d] }; else delete n.live[s.id];
+    for (const [s, p] of parts) if (p === d) n.live[s.id] = { name: s.name, emp: s.emp, in: s.in, out: s.out, items: s.items }; else delete n.live[s.id];
     liveApply(n, emps); await put("nights", n);
     if (!cur && night && night.date === d) night = null;   // فُتحت هذه المناوبة أثناء الحفظ، فتُقرأ من جديد
   }
@@ -129,12 +122,12 @@ async function drawLive(emps) {
   const box = $("liveBox"), n = night, sh = liveSheets(n), today = nDate === shiftDate(); box.hidden = !(sh.length || (SET.link && today)); if (box.hidden) return;
   const c = await liveCheckOf(n); if (night !== n) return;
   const nm = (s) => { const e = emps.find((x) => x.id === liveWhoOf(s, emps)); return e ? e.name : s.name || L.lvNoName; };
-  const last = sh.reduce((m, s) => { const x = s.items[s.items.length - 1]; return !m || x[1] > m.t ? { t: x[1], n: x[0], s } : m; }, null);
+  const nOpen = sh.filter(liveIsOpen).length, last = sh.reduce((m, s) => { const x = s.items[s.items.length - 1]; return !x ? m : !m || x[1] > m.t ? { t: x[1], n: x[0], s } : m; }, null);
   const unk = [...new Set(sh.filter((s) => s.name && !liveWhoOf(s, emps)).map((s) => s.name))];
   $("lvState").className = "lv " + (liveState || "wait"); $("lvState").textContent = SET.link && today ? (liveState === "net" ? L.lvOff : liveState === "ok" ? L.lvOn : L.lvWait) : "";
   box.querySelector("[data-b]").innerHTML = !sh.length ? `<p class="hint">${L.lvEmpty}</p>` :
     `<div class="figs"><div><b>${num(c.count)}</b><span>${L.lvDocs}</span></div><div><b class="${c.miss.length ? "warn" : ""}">${num(c.miss.length)}</b><span>${L.lvMiss}</span></div><div><b class="${c.dup.length ? "bad" : ""}">${num(c.dup.length)}</b><span>${L.lvDup}</span></div></div>
-    <p class="hint">${L.lvLast(`<bdi>${esc(last.n)}</bdi>`, esc(nm(last.s)), `<bdi>${hm(last.t)}</bdi>`)}</p>` +
+    ${last ? `<p class="hint">${L.lvLast(`<bdi>${esc(last.n)}</bdi>`, esc(nm(last.s)), `<bdi>${hm(last.t)}</bdi>`)}</p>` : ""}${nOpen ? `<p class="hint">${L.lvOpen(nOpen)}</p>` : ""}` +
     unk.map((u) => `<div class="nudge"><span>${L.lvWho(esc(u))}</span><button class="lnk" data-who="${esc(u)}">${L.lvPick}</button></div>`).join("") +
     (c.dup.length || c.miss.length || c.far.length ? `<button class="btn s" data-more>${L.lvMore}</button>` : "");
   box.onclick = (ev) => { const b = ev.target.closest("button"); if (!b) return; if (b.dataset.who) livePick(b.dataset.who, emps); else if ("more" in b.dataset) liveDetails(c, nm); };
@@ -164,10 +157,11 @@ function liveDetails(c, nm) {
   };
   openD(M);
 }
-// مستندات موظف واحد داخل نافذته
+// دفتر موظف واحد داخل نافذته: من فتحه إلى إغلاقه
 function liveOfEmp(id, emps) {
-  const it = liveSheets(night).filter((s) => liveWhoOf(s, emps) === id).flatMap((s) => s.items).sort((a, b) => a[1] - b[1]); if (!it.length) return "";
-  return `<details class="docs"><summary>${L.lvEmp(new Set(it.map((x) => x[0])).size, `<bdi>${hm(it[0][1])}</bdi>`, `<bdi>${hm(it[it.length - 1][1])}</bdi>`)}</summary><div class="nums">${it.map(([n, t]) => `<bdi>${esc(n)}<small>${hm(t)}</small></bdi>`).join("")}</div></details>`;
+  const mine = liveSheets(night).filter((s) => liveWhoOf(s, emps) === id), it = mine.flatMap((s) => s.items).sort((a, b) => a[1] - b[1]); if (!mine.length) return "";
+  const t = [...mine.flatMap((s) => [s.in, s.out]), ...it.map((x) => x[1])].filter(Boolean), a = Math.min(...t), b = Math.max(...t), c = new Set(it.map((x) => x[0])).size, B = (x) => `<bdi>${hm(x)}</bdi>`;
+  return `<details class="docs"><summary>${mine.some(liveIsOpen) ? L.lvEmpOpen(c, B(a)) : L.lvEmp(c, B(a), B(b))}</summary><div class="nums">${it.map(([n, t]) => `<bdi>${esc(n)}<small>${hm(t)}</small></bdi>`).join("")}</div></details>`;
 }
 
 // ----- الإعدادات
