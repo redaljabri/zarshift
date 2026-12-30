@@ -206,11 +206,11 @@ async function giveFile(file) {
 }
 
 // ======================= التبويبات =======================
-let curPage = "night";
+let curPage = "night", locked = true;
 function go(p) { curPage = p; document.querySelectorAll(".page").forEach((s) => s.classList.toggle("on", s.id === "p-" + p));
   document.querySelectorAll("#tabs button").forEach((b) => { b.classList.toggle("on", b.dataset.p === p); b.toggleAttribute("aria-current", b.dataset.p === p); }); return render(); }
 $("tabs").onclick = (e) => { const b = e.target.closest("button"); if (b) go(b.dataset.p); };
-const render = () => ({ night: renderNight, emps: renderEmps, rep: renderRep, set: renderSet }[curPage])();
+const render = () => locked ? undefined : ({ night: renderNight, emps: renderEmps, rep: renderRep, set: renderSet }[curPage])();
 
 // ======================= السماء =======================
 // ألوان السماء عند مراحل المناوبة: غروب، ليل، فجر
@@ -236,7 +236,7 @@ function paintSky() {
     ${showMoon ? `<path d="${path(0, k)}" fill="none" stroke="#ffd27a" stroke-width="3" stroke-linecap="round"/><circle cx="${mx}" cy="${my}" r="20" fill="#ffd27a33"/><circle cx="${mx}" cy="${my}" r="11" fill="#ffe3ab"/><circle cx="${mx - 3.5}" cy="${my - 2}" r="2.300" fill="#e2b45e"/><circle cx="${mx + 3}" cy="${my + 3.5}" r="1.600" fill="#e2b45e"/>` : ""}
     <text x="${X(0)}" y="90" text-anchor="middle" direction="ltr">${from}</text><text x="${X(1)}" y="90" text-anchor="middle" direction="ltr">${to}</text></svg>`;
 }
-new ResizeObserver(() => { if (curPage === "night") paintSky(); }).observe($("arc"));
+new ResizeObserver(() => { if (curPage === "night" && !locked) paintSky(); }).observe($("arc"));
 setInterval(() => { if (curPage === "night" && !document.hidden) paintSky(); }, 30000);
 
 // ======================= المناوبة =======================
@@ -693,7 +693,7 @@ $("impFile").onchange = async (ev) => {
 const PIN_HASH = "e9d3050c7b2fa5fcabdf9fccdf6d6eb4af75a0c40d023e7ed76473cce5776950", PIN_LEN = 5;
 const hashPin = async (v) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("zarshift:" + v)))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const pinOk = async (v) => await hashPin(v) === (SET.pinHash || PIN_HASH);
-let pinV = "", locked = false;
+let pinV = "";
 const drawDots = () => ($("dots").innerHTML = Array.from({ length: PIN_LEN }, (_, i) => `<i class="${i < pinV.length ? "f" : ""}"></i>`).join(""));
 function lockUp() {
   locked = true; pinV = ""; document.body.classList.add("locked"); $("lockT").textContent = L.enterPin; drawDots();
@@ -726,14 +726,15 @@ $("sPin").onclick = () => {
 
 let hiddenAt = 0;
 document.addEventListener("visibilitychange", () => {
+  document.body.classList.toggle("veil", document.hidden);   // إخفاء المحتوى عن معاينة التطبيقات المفتوحة
   if (document.hidden) { hiddenAt = Date.now(); return; }
   const away = Date.now() - hiddenAt; if (away > 30000) lockUp();
-  if (curPage === "night") { if (away > 3600000 && nDate !== shiftDate() && !$("m-night").open) goDay(shiftDate()); else paintSky(); }
+  if (curPage === "night") { if (away > 3600000 && nDate !== shiftDate() && !$("m-night").open) nDate = shiftDate(); render(); }
 });
 
 async function boot() {
   applyTheme(); applyLang(); lockUp(); if (!SET.firstUse) { SET.firstUse = Date.now(); saveSet(); }
-  await store.open(); render();
+  await store.open(); if (!locked) render();   // لا تُقرأ البيانات قبل إدخال الرمز
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 }

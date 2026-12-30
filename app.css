@@ -244,7 +244,7 @@ td button{font-weight:600;min-height:32px;max-width:100%;overflow:hidden;text-ov
 .keys button:active{background:#ffffff4d}
 .keys .bare{background:none}
 @media(max-height:640px){.keys{grid-template-columns:repeat(3,58px);gap:8px 20px}.keys button{height:58px;font-size:22px}#lock[open]{gap:12px}}
-body.locked .page,body.locked .tabs,body.locked dialog:not(#lock){visibility:hidden}
+body.veil>*,body.locked .page,body.locked .tabs,body.locked dialog:not(#lock){visibility:hidden}
 
 @media(min-width:560px){.figs.four{grid-template-columns:repeat(4,1fr)}.acts{grid-template-columns:1fr 1fr}.acts.three{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:900px){
