@@ -103,10 +103,10 @@ const IC = {
 };
 const ic = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
 
-// في التطبيق المثبّت على iOS يأتي ارتفاع النافذة ناقصًا بمقدار شريط الحالة، فنأخذ ارتفاع الشاشة نفسها
+// في التطبيق المثبّت على iOS قد تأتي النافذة أقصر من الشاشة بمقدار شريط الحالة، وما تحتها يُقصّ. نبقى داخلها ونضبط المسافات
 function fitScreen() {
-  const full = navigator.standalone === true && matchMedia("(orientation:portrait)").matches, H = Math.max(screen.height, screen.width);
-  document.documentElement.style.setProperty("--app-h", full && H > innerHeight && H - innerHeight < 100 ? H + "px" : "100%");
+  const c = document.documentElement.classList, app = navigator.standalone === true, gap = Math.max(screen.height, screen.width) - innerHeight;
+  c.toggle("ios", app); c.toggle("short", app && matchMedia("(orientation:portrait)").matches && gap > 20 && gap < 100);
 }
 fitScreen(); ["resize", "orientationchange", "pageshow"].forEach((e) => addEventListener(e, fitScreen));
 function applyTheme() {
@@ -717,10 +717,10 @@ function lockUp() {
   drawDots();
   $("keys").innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button data-n="${n}">${n}</button>`).join("") + (SET.faceId ? `<button class="bare" data-n="f" aria-label="${L.faceUse}">${ic("face")}</button>` : "<span></span>") + `<button data-n="0">0</button><button class="bare" data-n="x" aria-label="${L.erase}">${ic("bksp")}</button>`;
   if (!$("lock").open) $("lock").showModal();            // آخر نافذة تُفتح تكون فوق الجميع
-  $("lockT").focus({ preventScroll: true });
+  $("lockT").focus({ preventScroll: true }); if (SET.faceId) setTimeout(faceOpen, 250);   // تُطلب البصمة تلقائيًا بلا ضغط
 }
 async function unlock() {
-  locked = false; document.body.classList.remove("locked"); $("lock").close(); await render();
+  if (!locked) return; locked = false; faceStop?.abort(); document.body.classList.remove("locked"); $("lock").close(); await render();
   if (faceOk && !SET.faceId && !SET.faceAsked) { SET.faceAsked = 1; saveSet(); toast(L.faceOffer, L.faceGo, faceSetup); }
 }
 async function key(n) {
@@ -731,7 +731,7 @@ async function key(n) {
   $("lockT").textContent = L.wrongPin; $("lock").classList.add("bad"); setTimeout(() => { pinV = ""; $("lock").classList.remove("bad"); drawDots(); }, 450);
 }
 // ----- بصمة الوجه أو الإصبع: اختيارية، والجهاز نفسه يتحقق منها. رمز القفل يبقى يعمل دائمًا
-let faceOk = false, faceBusy = false;
+let faceOk = false, faceBusy = false, faceStop = null;
 const rnd = (n) => crypto.getRandomValues(new Uint8Array(n)), toB = (b) => btoa(String.fromCharCode(...new Uint8Array(b))), fromB = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const faceReady = (async () => { try { faceOk = !!window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch (e) {} })();
 async function faceSetup() {
@@ -742,13 +742,14 @@ async function faceSetup() {
   if (curPage === "set") renderSet();
 }
 async function faceOpen() {
-  if (faceBusy) return; faceBusy = true;
+  if (faceBusy || !locked || !SET.faceId || document.hidden) return; faceBusy = true; faceStop = new AbortController();
   try {
-    const c = await navigator.credentials.get({ publicKey: { challenge: rnd(32), allowCredentials: [{ type: "public-key", id: fromB(SET.faceId), transports: ["internal"] }], userVerification: "required", timeout: 60000 } });
+    const c = await navigator.credentials.get({ signal: faceStop.signal, publicKey: { challenge: rnd(32), allowCredentials: [{ type: "public-key", id: fromB(SET.faceId), transports: ["internal"] }], userVerification: "required", timeout: 60000 } });
     // البتّ الثالث في بيانات الجهاز يعني أن البصمة تحققت فعلًا
     if (locked && c && toB(c.rawId) === SET.faceId && new Uint8Array(c.response.authenticatorData)[32] & 4) { pinV = "•".repeat(PIN_LEN); drawDots(); setTimeout(unlock, 380); }
   } catch (e) {} finally { faceBusy = false; }
 }
+$("scene").onclick = faceOpen;                          // إن منع النظام الطلب التلقائي، تكفي لمسة على السماء
 $("faceSeg").onclick = (ev) => { const b = ev.target.closest("button"); if (!b) return; if (b.dataset.v === "off") { SET.faceId = ""; saveSet(); renderSet(); } else if (!SET.faceId) faceSetup(); };
 $("keys").onclick = (ev) => { const b = ev.target.closest("[data-n]"); if (b) key(b.dataset.n); };
 $("lock").addEventListener("keydown", (ev) => { const k = latin(ev.key); if (/^\d$/.test(k)) key(k); else if (k === "Backspace") key("x"); });
