@@ -13,7 +13,7 @@ async function liveOpen(body) {
   const key = await crypto.subtle.importKey("raw", await crypto.subtle.digest("SHA-256", bits), "AES-GCM", false, ["decrypt"]);
   const d = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct)));
   if (typeof d.id !== "string" || !Array.isArray(d.items)) throw 0;
-  return { id: d.id, start: +d.start || 0, name: String(d.name || "").slice(0, 60), items: d.items.filter((x) => Array.isArray(x) && x[0] && +x[1]).map(([n, t]) => [latin(n).slice(0, 24), +t]) };
+  return { id: d.id, start: +d.start || 0, name: String(d.name || "").slice(0, 60), emp: typeof d.emp === "string" ? d.emp.slice(0, 40) : "", items: d.items.filter((x) => Array.isArray(x) && x[0] && +x[1]).map(([n, t]) => [latin(n).slice(0, 24), +t]) };
 }
 const liveCode = () => { const K = SET.link; return `ZS1.${K.pub}.${K.room}.${b64u(new TextEncoder().encode(K.url))}`; };
 const liveGet = async (url, tok, after) => { const r = await fetch(`${url}/read?after=${after}`, { headers: { Authorization: "Bearer " + tok }, cache: "no-store", signal: AbortSignal.timeout(12000) }); if (!r.ok) throw new Error("net"); return r.json(); };
@@ -46,10 +46,12 @@ function liveWho(name, emps) {
   const same = hit.filter((e) => fold(e.name).trim().replace(/\s+/g, " ") === k);
   return same.length === 1 ? same[0].id : hit.length === 1 ? hit[0].id : "";
 }
+// من اختار نفسه من القائمة يصل معرّفه، فلا حاجة إلى تخمين الاسم
+const liveWhoOf = (s, emps) => s.emp && emps.some((e) => e.id === s.emp) ? s.emp : liveWho(s.name, emps);
 const liveSheets = (n) => Object.entries(n.live || {}).map(([id, s]) => ({ id, ...s }));
 // يحدّث حضور الموظف وعدد فوجراته من أوراقه، ولا يلمس ما كتبه المشرف بيده
 function liveApply(n, emps) {
-  const got = {}; liveSheets(n).forEach((s) => { const id = liveWho(s.name, emps); if (id) (got[id] = got[id] || new Set()) && s.items.forEach((x) => got[id].add(x[0])); });
+  const got = {}; liveSheets(n).forEach((s) => { const id = liveWhoOf(s, emps); if (id) (got[id] = got[id] || new Set()) && s.items.forEach((x) => got[id].add(x[0])); });
   for (const id of new Set([...Object.keys(got), ...Object.keys(n.e)])) {
     const c = got[id] ? got[id].size : 0, r = n.e[id] || (n.e[id] = {});
     if (c) { if (!r.st && !r.aSt) { r.st = "p"; r.aSt = 1; } if (!r.vou || r.vou === r.aVou) r.vou = r.aVou = String(c); }
@@ -62,24 +64,34 @@ async function liveStore(sheets) {
   (await all("nights")).forEach((n) => { if (n.live && Object.keys(n.live).some((k) => ids.has(k))) dates.add(n.date); });
   for (const d of dates) {
     const cur = night && night.date === d ? night : null, n = cur || await loadNight(d); n.live = n.live || {};
-    for (const [s, p] of parts) if (p[d]) n.live[s.id] = { name: s.name, items: p[d] }; else delete n.live[s.id];
+    for (const [s, p] of parts) if (p[d]) n.live[s.id] = { name: s.name, emp: s.emp, items: p[d] }; else delete n.live[s.id];
     liveApply(n, emps); await put("nights", n);
     if (!cur && night && night.date === d) night = null;   // فُتحت هذه المناوبة أثناء الحفظ، فتُقرأ من جديد
   }
   return dates;
+}
+// أسماء الموظفين الفعّالين تُرسل إلى اللابتوبات كي يختار كل واحد نفسه. الاسم والوظيفة فقط، ومفتاحها مشتق من رمز الربط
+let staffAt = 0;
+async function liveStaff(K) {
+  const list = JSON.stringify((await activeEmps()).map((e) => [e.id, e.name, e.role || ""])); if (K.staff === list || Date.now() - staffAt < 60000 && K.old) return; staffAt = Date.now();
+  const key = await crypto.subtle.importKey("raw", await crypto.subtle.digest("SHA-256", new TextEncoder().encode("staff:" + K.pub)), "AES-GCM", false, ["encrypt"]), iv = rnd(12);
+  const body = [iv, await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(list))].map(b64u).join(".");
+  const r = await fetch(K.url + "/staff", { method: "PUT", headers: { Authorization: "Bearer " + K.tok }, body, signal: AbortSignal.timeout(12000) }), old = K.old;
+  if (r.ok) { K.staff = list; delete K.old; } else if (r.status === 404) K.old = 1; else throw new Error("net");
+  if (SET.link === K) saveSet(); if (old !== K.old && curPage === "set") drawLiveSet();
 }
 async function liveSync() {
   if (!SET.link || locked || liveBusy || document.hidden) return; liveBusy = true; const was = liveState, K = SET.link; let hit = false;
   try {
     for (let i = 0; i < 40; i++) {
       const r = await liveGet(K.url, K.tok, K.seq); if (SET.link !== K) return;
-      if (r.last < K.seq) { K.seq = 0; saveSet(); continue; }          // الوسيط أُعيد إنشاؤه
+      if (r.last < K.seq) { K.seq = 0; delete K.staff; saveSet(); continue; }          // الوسيط أُعيد إنشاؤه
       if (!r.rows.length) break;
       const ok = []; for (const x of r.rows) { try { ok.push(await liveOpen(x.body)); } catch (e) {} }
       const ds = await liveStore(ok); hit = hit || ds.has(nDate);
       K.seq = r.rows[r.rows.length - 1].seq; saveSet(); if (r.rows.length < 100) break;
     }
-    liveState = "ok";
+    await liveStaff(K); liveState = "ok";
   } catch (e) { liveState = "net"; } finally { liveBusy = false; }
   if (curPage === "night" && !locked && !document.querySelector("dialog[open]") && (hit || was !== liveState || !night)) renderNight();
   else if (curPage === "set" && was !== liveState) drawLiveSet();
@@ -115,9 +127,9 @@ const hm = (t) => new Date(t).toTimeString().slice(0, 5), sepL = () => isAr() ? 
 async function drawLive(emps) {
   const box = $("liveBox"), n = night, sh = liveSheets(n), today = nDate === shiftDate(); box.hidden = !(sh.length || (SET.link && today)); if (box.hidden) return;
   const c = await liveCheckOf(n); if (night !== n) return;
-  const nm = (s) => { const e = emps.find((x) => x.id === liveWho(s.name, emps)); return e ? e.name : s.name || L.lvNoName; };
+  const nm = (s) => { const e = emps.find((x) => x.id === liveWhoOf(s, emps)); return e ? e.name : s.name || L.lvNoName; };
   const last = sh.reduce((m, s) => { const x = s.items[s.items.length - 1]; return !m || x[1] > m.t ? { t: x[1], n: x[0], s } : m; }, null);
-  const unk = [...new Set(sh.filter((s) => s.name && !liveWho(s.name, emps)).map((s) => s.name))];
+  const unk = [...new Set(sh.filter((s) => s.name && !liveWhoOf(s, emps)).map((s) => s.name))];
   $("lvState").className = "lv " + (liveState || "wait"); $("lvState").textContent = SET.link && today ? (liveState === "net" ? L.lvOff : liveState === "ok" ? L.lvOn : L.lvWait) : "";
   box.querySelector("[data-b]").innerHTML = !sh.length ? `<p class="hint">${L.lvEmpty}</p>` :
     `<div class="figs"><div><b>${num(c.count)}</b><span>${L.lvDocs}</span></div><div><b class="${c.miss.length ? "warn" : ""}">${num(c.miss.length)}</b><span>${L.lvMiss}</span></div><div><b class="${c.dup.length ? "bad" : ""}">${num(c.dup.length)}</b><span>${L.lvDup}</span></div></div>
@@ -153,7 +165,7 @@ function liveDetails(c, nm) {
 }
 // مستندات موظف واحد داخل نافذته
 function liveOfEmp(id, emps) {
-  const it = liveSheets(night).filter((s) => liveWho(s.name, emps) === id).flatMap((s) => s.items).sort((a, b) => a[1] - b[1]); if (!it.length) return "";
+  const it = liveSheets(night).filter((s) => liveWhoOf(s, emps) === id).flatMap((s) => s.items).sort((a, b) => a[1] - b[1]); if (!it.length) return "";
   return `<details class="docs"><summary>${L.lvEmp(new Set(it.map((x) => x[0])).size, `<bdi>${hm(it[0][1])}</bdi>`, `<bdi>${hm(it[it.length - 1][1])}</bdi>`)}</summary><div class="nums">${it.map(([n, t]) => `<bdi>${esc(n)}<small>${hm(t)}</small></bdi>`).join("")}</div></details>`;
 }
 
@@ -161,11 +173,11 @@ function liveOfEmp(id, emps) {
 function drawLiveSet() {
   const K = SET.link; $("lvSet").innerHTML = K ? `<p class="opt"><span>${liveState === "net" ? L.lvOff : L.lvOn}</span><i class="lv ${liveState || "wait"}"></i></p><button class="opt go" data-a="code"><span>${L.lvCode}</span>${ic("share")}</button><button class="opt go" data-a="off"><span>${L.lvUnlink}</span></button>`
     : `<label class="opt col1"><span>${L.lvUrl}</span><input id="lvUrl" dir="ltr" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="zarshift-live.….workers.dev"></label><button class="opt go" data-a="on"><span>${L.lvLink}</span></button>`;
-  $("lvHint").textContent = K ? L.lvHintOn : L.lvHint;
+  $("lvHint").textContent = K ? K.old ? L.lvOld : L.lvHintOn : L.lvHint;
 }
 $("lvSet").onclick = async (ev) => {
   const a = ev.target.closest("[data-a]")?.dataset.a; if (!a) return;
   if (a === "code") share(liveCode(), "ZAR Shift");
   else if (a === "off") { if (await ask(L.lvUnlinkQ, L.lvUnlink)) { delete SET.link; liveState = ""; saveSet(); drawLiveSet(); } }
-  else { const v = $("lvUrl").value; if (!v.trim()) return $("lvUrl").focus(); toast(L.lvWait); try { await liveConnect(v); drawLiveSet(); toast(L.lvDone); } catch (e) { toast(L.lvBad); } }
+  else { const v = $("lvUrl").value; if (!v.trim()) return $("lvUrl").focus(); toast(L.lvWait); try { await liveConnect(v); drawLiveSet(); toast(L.lvDone); liveSync(); } catch (e) { toast(L.lvBad); } }
 };

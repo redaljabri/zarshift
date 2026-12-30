@@ -45,7 +45,7 @@ const I18N = {
     lvLast: (n, who, t) => `آخر مستند ${n}، ${who}، ${t}`, lvNoName: "بلا اسم بعد", lvWho: (n) => `من هو «${n}»؟`, lvPick: "اختيار الموظف", lvMore: "عرض الأرقام", lvShare: "مشاركة القائمة",
     lvMissHint: "أرقام تقع داخل التسلسل ولم يسجّلها أي لابتوب مربوط.", lvFarHint: "قد يكون في كتابتها خطأ.", lvEmp: (c, a, b) => `المستندات: ${c}، من ${a} إلى ${b}`,
     lvSetT: "الربط المباشر", lvUrl: "رابط الوسيط", lvLink: "ربط", lvCode: "مشاركة كود الربط", lvUnlink: "إلغاء الربط", lvUnlinkQ: "سيتوقف وصول المستندات من كل اللابتوبات، ويلزمها كود جديد للربط مرة أخرى. ما وصل سابقًا يبقى محفوظًا.", lvDone: "تم الربط. شارك الكود مع اللابتوبات.", lvBad: "تعذّر الاتصال بالوسيط. تأكد من الرابط.",
-    lvHint: "يصلك كل مستند باسم من أدخله لحظة تسجيله في Daftar.", lvHintOn: "الصق الكود في Daftar على كل لابتوب مرة واحدة. تمر المستندات مشفّرة ولا تُقرأ إلا على هذا الهاتف.",
+    lvHint: "يصلك كل مستند باسم من أدخله لحظة تسجيله في Daftar، وتظهر أسماء موظفيك على اللابتوبات ليختار كل واحد نفسه.", lvOld: "الوسيط نسخة قديمة لا تنقل أسماء الموظفين. أعد تثبيته من رابط التثبيت.", lvHintOn: "الصق الكود في Daftar على كل لابتوب مرة واحدة. تمر المستندات مشفّرة ولا تُقرأ إلا على هذا الهاتف.",
   },
   en: {
     tNight: "Shift", tEmps: "Staff", tRep: "Reports", tSet: "Settings",
@@ -91,7 +91,7 @@ const I18N = {
     lvLast: (n, who, t) => `Last document ${n}, ${who}, ${t}`, lvNoName: "No name yet", lvWho: (n) => `Who is “${n}”?`, lvPick: "Choose employee", lvMore: "View numbers", lvShare: "Share list",
     lvMissHint: "Numbers inside the sequence that no linked laptop recorded.", lvFarHint: "These may be typing mistakes.", lvEmp: (c, a, b) => `Documents: ${c}, from ${a} to ${b}`,
     lvSetT: "Live link", lvUrl: "Relay address", lvLink: "Connect", lvCode: "Share link code", lvUnlink: "Disconnect", lvUnlinkQ: "Documents will stop arriving from every laptop, and they will need a new code to connect again. Everything already received is kept.", lvDone: "Connected. Share the code with the laptops.", lvBad: "Couldn’t reach the relay. Check the address.",
-    lvHint: "Each document reaches you under the name of whoever entered it, the moment Daftar records it.", lvHintOn: "Paste the code into Daftar once on each laptop. Documents travel encrypted and can only be read on this phone.",
+    lvHint: "Each document reaches you under the name of whoever entered it, the moment Daftar records it. Your staff names appear on the laptops so each person picks their own.", lvOld: "The relay is an old version that can’t carry staff names. Install it again from the install link.", lvHintOn: "Paste the code into Daftar once on each laptop. Documents travel encrypted and can only be read on this phone.",
   },
 };
 const SETKEY = "zarshift.set";

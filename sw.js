@@ -1,5 +1,5 @@
 // ZAR Shift: يفتح بسرعة وبلا إنترنت. كل البيانات على الجهاز (IndexedDB) ولا تغادره
-const V = "zarshift-v18";
+const V = "zarshift-v19";
 const FILES = ["./", "index.html", "app.css", "app.js", "live.js", "manifest.webmanifest", "fonts/alexandria-arabic.woff2", "fonts/alexandria-latin.woff2", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "reload" }))))); self.skipWaiting(); });
 self.addEventListener("activate", (e) => {

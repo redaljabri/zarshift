@@ -11,7 +11,7 @@ export default {
   async fetch(req, env) {
     if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
     const u = new URL(req.url), room = (id) => env.ROOM.get(env.ROOM.idFromName(id));
-    if (u.pathname === "/") return json({ app: "zarshift-live", v: 1 });
+    if (u.pathname === "/") return json({ app: "zarshift-live", v: 2 });
     // القراءة لمن يملك المفتاح السري، ومعرّف الصندوق هو بصمته
     if (u.pathname === "/read" && req.method === "GET") {
       const t = (req.headers.get("Authorization") || "").replace(/^Bearer /, "");
@@ -19,6 +19,15 @@ export default {
       const id = b64u(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)));
       return json(await room(id).read(Math.max(0, +u.searchParams.get("after") || 0)));
     }
+    // أسماء الموظفين مشفّرة: يكتبها الهاتف وحده، ويقرؤها من لديه رمز الربط
+    if (u.pathname === "/staff" && req.method === "PUT") {
+      const t = (req.headers.get("Authorization") || "").replace(/^Bearer /, ""), body = await req.text();
+      if (!/^[\w-]{40,64}$/.test(t)) return json({ error: "auth" }, 401);
+      if (!body || body.length > MAX_BODY || !/^[\w-]+\.[\w-]+$/.test(body)) return json({ error: "body" }, 400);
+      return json(await room(b64u(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))).setStaff(body));
+    }
+    const sm = u.pathname.match(/^\/staff\/([\w-]{43})$/);
+    if (sm && req.method === "GET") return json(await room(sm[1]).staff());
     const m = u.pathname.match(/^\/put\/([\w-]{43})\/([\w-]{8,64})$/);
     if (m && req.method === "PUT") {
       const body = await req.text(), v = +u.searchParams.get("v") || 0;
@@ -38,6 +47,14 @@ export class Room extends DurableObject {
     this.sql.exec("CREATE TABLE IF NOT EXISTS sheets(id TEXT PRIMARY KEY, seq INTEGER, v INTEGER, at INTEGER, body TEXT)");
     const rows = this.sql.exec("SELECT id, seq, body FROM sheets WHERE seq > ? ORDER BY seq LIMIT 100", after).toArray();
     return { rows, last: this.sql.exec("SELECT COALESCE(MAX(seq),0) AS n FROM sheets").one().n };
+  }
+  setStaff(body) {
+    this.sql.exec("CREATE TABLE IF NOT EXISTS staff(k INTEGER PRIMARY KEY, body TEXT)");
+    this.sql.exec("INSERT INTO staff VALUES(1,?) ON CONFLICT(k) DO UPDATE SET body=excluded.body", body); return { ok: 1 };
+  }
+  staff() {
+    if (!this.sql.exec("SELECT name FROM sqlite_master WHERE type='table' AND name='staff'").toArray().length) return { body: "" };
+    return { body: this.sql.exec("SELECT body FROM staff").toArray()[0]?.body || "" };
   }
   put(id, v, body) {
     if (!this.open()) return { error: "room" };
