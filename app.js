@@ -29,7 +29,7 @@ const I18N = {
     backup: "النسخ الاحتياطي", backupHint: "بياناتك محفوظة على هذا الجهاز وحده. احتفظ بنسخة في «الملفات» كي لا تفقدها إن تعطّل الهاتف.",
     export: "إنشاء نسخة", import: "استعادة نسخة", importOk: "تمت استعادة النسخة", importConfirm: "ستحلّ النسخة محلّ كل البيانات الحالية. هل تريد المتابعة؟", importBad: "تعذّرت قراءة الملف. اختر نسخة أنشأها ZAR Shift. بياناتك لم تتغيّر.",
     lastBk: (d) => `آخر نسخة: ${d}`, noBk: "لم تُنشأ أي نسخة بعد من هذا الإصدار.", nudgeBk: "مضى أكثر من أسبوع دون نسخة احتياطية.", nudgeGo: "إنشاء نسخة",
-    saved: "تم الحفظ", saveErr: "تعذّر الحفظ. تحقّق من مساحة التخزين في الجهاز.", copied: "تم النسخ", enterPin: "أدخل رمز القفل", wrongPin: "الرمز غير صحيح، حاول مجددًا", erase: "مسح",
+    saved: "تم الحفظ", saveErr: "تعذّر الحفظ. تحقّق من مساحة التخزين في الجهاز.", copied: "تم النسخ", enterPin: "أدخل رمز القفل", wrongPin: "الرمز غير صحيح، حاول مجددًا", erase: "مسح", face: "الفتح ببصمة الوجه أو الإصبع", on: "مفعّل", off: "متوقف", faceUse: "الفتح بالبصمة", faceOffer: "افتحه في المرة القادمة ببصمة الوجه", faceGo: "تفعيل", faceOn: "تم تفعيل الفتح بالبصمة", faceErr: "لم يكتمل تفعيل البصمة. رمز القفل ما زال يعمل.",
     cycOn: (d, n) => `اليوم ${d} من ${n} في شفتك`, cycEnd: (e) => `ينتهي ${e}`, cycOff: (n) => `أنت في الاستراحة، بقي ${n} من الأيام`, cycNext: (e) => `يبدأ شفتك ${e}`,
     cycNone: "حدّد أول يوم في شفتك لتتابع أيام العمل والاستراحة.", cycSet: "تحديد",
     nameReq: "اكتب اسم الموظف", rep_title: "تقرير المناوبة الليلية", rep_att: "الحضور", rep_work: "الإنجاز", rep_total: "المجموع",
@@ -70,7 +70,7 @@ const I18N = {
     backup: "Backup", backupHint: "Your data lives on this device only. Keep a copy in Files so you don’t lose it if the phone fails.",
     export: "Create backup", import: "Restore backup", importOk: "Backup restored", importConfirm: "The backup will replace all current data. Continue?", importBad: "That file can’t be read. Choose a backup made by ZAR Shift. Your data hasn’t changed.",
     lastBk: (d) => `Last backup: ${d}`, noBk: "No backup made yet from this version.", nudgeBk: "It has been over a week since your last backup.", nudgeGo: "Create backup",
-    saved: "Saved", saveErr: "Couldn’t save. Check the device’s free storage.", copied: "Copied", enterPin: "Enter PIN", wrongPin: "Wrong PIN, try again", erase: "Erase",
+    saved: "Saved", saveErr: "Couldn’t save. Check the device’s free storage.", copied: "Copied", enterPin: "Enter PIN", wrongPin: "Wrong PIN, try again", erase: "Erase", face: "Unlock with Face ID or fingerprint", on: "On", off: "Off", faceUse: "Unlock with biometrics", faceOffer: "Use Face ID to open it next time", faceGo: "Turn on", faceOn: "Biometric unlock is on", faceErr: "Biometric setup didn’t finish. Your PIN still works.",
     cycOn: (d, n) => `Day ${d} of ${n} in your rotation`, cycEnd: (e) => `Ends ${e}`, cycOff: (n) => `You are off, days left: ${n}`, cycNext: (e) => `Next rotation starts ${e}`,
     cycNone: "Set the first day of your rotation to track days on and off.", cycSet: "Set",
     nameReq: "Enter the employee’s name", rep_title: "Night shift report", rep_att: "Attendance", rep_work: "Work", rep_total: "Total",
@@ -94,15 +94,21 @@ const loc = () => isAr() ? "ar-IQ-u-nu-latn" : "en-GB";
 
 // ======================= الأيقونات =======================
 const IC = {
-  moon: "M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z", people: "M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c0-3.500 2.800-6 6.500-6s6.500 2.500 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6.200M18 14.500c2.200.8 3.500 2.800 3.500 5.500",
-  bars: "M5 20v-7M12 20V4M19 20v-11", gear: "M4 7h9M19 7h1M4 17h1M11 17h9M16 4.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5zM8 14.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z",
-  p: "M5 12.500l4.500 4.500L19 7.500", l: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4.500l3 2", v: "M5 6h14v14H5zM5 10.500h14M9 3.500V7M15 3.500V7", k: "M12 5v14M5 12h14", a: "M6.500 6.500l11 11M17.500 6.500l-11 11",
-  plus: "M12 5v14M5 12h14", minus: "M5 12h14", x: "M6 6l12 12M18 6L6 18", file: "M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6", share: "M12 15V4M8 7.500L12 3.500l4 4M5 13v7h14v-7", table: "M4 5h16v14H4zM4 10h16M10 5v14",
-  down: "M12 4v11M8 11.500l4 4 4-4M5 20h14", up: "M12 16V5M8 8.500l4-4 4 4M5 20h14", pen: "M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM14 6.500l3.500 3.500", cam: "M4 8h4l1.500-3h5L16 8h4v11H4zM12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6z", image: "M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.500 9h.01",
-  phone: "M6 3h3l1.500 5-2 1.500a12 12 0 0 0 6 6l1.500-2 5 1.500v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z", bin: "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13", R: "M9 5l7 7-7 7", L: "M15 5l-7 7 7 7", back: "M4 12h16M10 6l-6 6 6 6", backR: "M20 12H4M14 6l6 6-6 6", bksp: "M9 6h11v12H9l-6-6zM12.500 10l4 4M16.500 10l-4 4",
+  moon: "M20 14.500A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.500z", people: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.5 2.8-6 6.5-6s6.5 2.5 6.5 6M16 4.5a3.5 3.5 0 0 1 0 6.2M18 14.5c2.200.8 3.5 2.8 3.5 5.5",
+  bars: "M5 20v-7M12 20V4M19 20v-11", gear: "M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM8 14.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z",
+  p: "M5 12.5l4.5 4.5L19 7.5", l: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4.5l3 2", v: "M5 6h14v14H5zM5 10.5h14M9 3.5V7M15 3.5V7", k: "M12 5v14M5 12h14", a: "M6.5 6.5l11 11M17.5 6.5l-11 11",
+  plus: "M12 5v14M5 12h14", minus: "M5 12h14", x: "M6 6l12 12M18 6L6 18", file: "M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6", share: "M12 15V4M8 7.5L12 3.5l4 4M5 13v7h14v-7", table: "M4 5h16v14H4zM4 10h16M10 5v14",
+  down: "M12 4v11M8 11.5l4 4 4-4M5 20h14", up: "M12 16V5M8 8.5l4-4 4 4M5 20h14", pen: "M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19zM14 6.5l3.5 3.5", cam: "M4 8h4l1.5-3h5L16 8h4v11H4zM12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6z", image: "M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 9h.01",
+  phone: "M6 3h3l1.5 5-2 1.5a12 12 0 0 0 6 6l1.5-2 5 1.5v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z", bin: "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13", R: "M9 5l7 7-7 7", L: "M15 5l-7 7 7 7", back: "M4 12h16M10 6l-6 6 6 6", backR: "M20 12H4M14 6l6 6-6 6", face: "M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5M9 9v1.2M15 9v1.2M12 9v3.8h-.8M9 15.5c1.8 1.4 4.2 1.4 6 0", bksp: "M9 6h11v12H9l-6-6zM12.5 10l4 4M16.5 10l-4 4",
 };
 const ic = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
 
+// في التطبيق المثبّت على iOS يأتي ارتفاع النافذة ناقصًا بمقدار شريط الحالة، فنأخذ ارتفاع الشاشة نفسها
+function fitScreen() {
+  const full = navigator.standalone === true && matchMedia("(orientation:portrait)").matches, H = Math.max(screen.height, screen.width);
+  document.documentElement.style.setProperty("--app-h", full && H > innerHeight && H - innerHeight < 100 ? H + "px" : "100%");
+}
+fitScreen(); ["resize", "orientationchange", "pageshow"].forEach((e) => addEventListener(e, fitScreen));
 function applyTheme() {
   const t = SET.theme === "auto" ? (matchMedia("(prefers-color-scheme:light)").matches ? "light" : "dark") : SET.theme;
   document.documentElement.dataset.theme = t;
@@ -216,6 +222,8 @@ const render = () => locked ? undefined : ({ night: renderNight, emps: renderEmp
 // ألوان السماء عند مراحل المناوبة: غروب، ليل، فجر
 const SKY = [[0, "#173a4b", "#5a5560", "#e2894a", 0], [.16, "#0c222c", "#23404c", "#8b5c48", .6], [.32, "#07161d", "#0e2a35", "#1f4a57", 1], [.76, "#07161d", "#0e2a35", "#1f4a57", 1], [.9, "#12303c", "#2f5662", "#a08478", .5], [1, "#1d4c5c", "#467380", "#f0be86", 0]];
 const mix = (a, b, t) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");
+function skyAt(k, el) { let i = 1; while (SKY[i][0] < k) i++; const A = SKY[i - 1], B = SKY[i], t = (k - A[0]) / (B[0] - A[0]);
+  [1, 2, 3].forEach((n) => el.style.setProperty("--s" + n, mix(A[n], B[n], t))); el.style.setProperty("--stars", A[4] * (1 - t) + B[4] * t); }
 function paintSky() {
   const [from, to] = hoursOf(), at = (hm) => { const [h, m] = hm.split(":").map(Number), d = parseD(nDate); d.setHours(h, m); return d; };
   const s = at(from), e = at(to); if (e <= s) e.setDate(e.getDate() + 1);
@@ -226,14 +234,13 @@ function paintSky() {
   else if (cur) { main = p < 0 ? L.ckSoon(dur(s - now)) : L.ckDone; k = p < 0 ? 0 : 1; }
   else { main = nDate < shiftDate() ? L.ckPast : L.ckFuture; k = .5; }
   $("ckMain").textContent = main; $("ckSub").textContent = sub; $("nToday").hidden = cur;
-  let i = 1; while (SKY[i][0] < k) i++; const A = SKY[i - 1], B = SKY[i], t = (k - A[0]) / (B[0] - A[0]), S = $("sky").style;
-  [1, 2, 3].forEach((n) => S.setProperty("--s" + n, mix(A[n], B[n], t))); S.setProperty("--stars", A[4] * (1 - t) + B[4] * t);
+  skyAt(k, $("sky"));
   // قوس الليل: يقطعه القمر من البداية إلى النهاية
   const box = $("arc"), W = box.clientWidth || 340, x0 = 24, x1 = W - 24, X = (q) => { const x = x0 + (x1 - x0) * q; return isAr() ? W - x : x; }, Y = (q) => 66 - 4 * 54 * q * (1 - q);
   const path = (a, b) => Array.from({ length: 41 }, (_, j) => { const q = a + (b - a) * j / 40; return `${j ? "L" : "M"}${X(q).toFixed(1)} ${Y(q).toFixed(1)}`; }).join("");
   const mx = X(k), my = Y(k), showMoon = cur;
   box.innerHTML = `<svg><path d="${path(0, 1)}" fill="none" stroke="#fff8" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/>
-    ${showMoon ? `<path d="${path(0, k)}" fill="none" stroke="#ffd27a" stroke-width="3" stroke-linecap="round"/><circle cx="${mx}" cy="${my}" r="20" fill="#ffd27a33"/><circle cx="${mx}" cy="${my}" r="11" fill="#ffe3ab"/><circle cx="${mx - 3.5}" cy="${my - 2}" r="2.300" fill="#e2b45e"/><circle cx="${mx + 3}" cy="${my + 3.5}" r="1.600" fill="#e2b45e"/>` : ""}
+    ${showMoon ? `<path d="${path(0, k)}" fill="none" stroke="#ffd27a" stroke-width="3" stroke-linecap="round"/><circle cx="${mx}" cy="${my}" r="20" fill="#ffd27a33"/><circle cx="${mx}" cy="${my}" r="11" fill="#ffe3ab"/><circle cx="${mx - 3.5}" cy="${my - 2}" r="2.3" fill="#e2b45e"/><circle cx="${mx + 3}" cy="${my + 3.5}" r="1.6" fill="#e2b45e"/>` : ""}
     <text x="${X(0)}" y="90" text-anchor="middle" direction="ltr">${from}</text><text x="${X(1)}" y="90" text-anchor="middle" direction="ltr">${to}</text></svg>`;
 }
 new ResizeObserver(() => { if (curPage === "night" && !locked) paintSky(); }).observe($("arc"));
@@ -657,6 +664,7 @@ $("rPdf").onclick = () => pdfRun(() => monthPages(rMonth), `${L.p_month} ${rMont
 // كل تغيير يُحفظ فورًا
 function renderSet() {
   applyLang(); const [a, b] = hoursOf(); $("sFrom").value = a; $("sTo").value = b; $("sCycle").value = SET.cycle; $("sLen").value = SET.len; $("sSup").value = SET.sup || ""; $("sSite").value = SET.site || "";
+  $("faceRow").hidden = !faceOk; press("faceSeg", SET.faceId ? "on" : "off");
   $("lastBk").textContent = SET.lastBackup ? L.lastBk(new Date(SET.lastBackup).toLocaleDateString(loc(), { day: "numeric", month: "long", year: "numeric" })) : L.noBk;
 }
 $("langSeg").onclick = (ev) => { const b = ev.target.closest("button"); if (b) { SET.lang = b.dataset.v; saveSet(); renderSet(); } };
@@ -669,7 +677,7 @@ $("sSite").oninput = () => { SET.site = $("sSite").value.trim(); saveSet(); };
 
 const b64 = (blob) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
 async function exportAll() {
-  const { pinHash, pin, ...set } = SET, blobs = await all("blobs");      // رمز القفل لا يخرج مع النسخة
+  const { pinHash, pin, faceId, ...set } = SET, blobs = await all("blobs");      // رمز القفل لا يخرج مع النسخة
   const data = { app: "zarshift", v: 1, at: Date.now(), set, emps: await all("emps"), nights: await all("nights"), notes: await all("notes"),
     blobs: await Promise.all(blobs.map(async (b) => ({ id: b.id, d: await b64(b.blob) }))) };
   if (await giveFile(new File([JSON.stringify(data)], `zarshift-backup-${ymd(new Date())}.json`, { type: "application/json" }))) { SET.lastBackup = Date.now(); saveSet(); render(); }
@@ -683,7 +691,7 @@ $("impFile").onchange = async (ev) => {
     const blobs = await Promise.all(d.blobs.map(async (b) => { if (!/^data:image\//.test(b.d)) throw 0; return { id: b.id, blob: await (await fetch(b.d)).blob() }; }));
     if (!await ask(L.importConfirm, L.import)) return;
     await store.replace({ emps: d.emps, nights: d.nights, notes: d.notes, blobs });
-    const { pinHash, pin, ...set } = d.set || {}; Object.assign(SET, set); if (!I18N[SET.lang]) SET.lang = "ar"; saveSet();
+    const { pinHash, pin, faceId, ...set } = d.set || {}; Object.assign(SET, set); if (!I18N[SET.lang]) SET.lang = "ar"; saveSet();
     urls = {}; night = null; applyTheme(); renderSet(); toast(L.importOk);
   } catch (e) { toast(L.importBad); }
 };
@@ -694,19 +702,54 @@ const PIN_HASH = "e9d3050c7b2fa5fcabdf9fccdf6d6eb4af75a0c40d023e7ed76473cce57769
 const hashPin = async (v) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("zarshift:" + v)))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const pinOk = async (v) => await hashPin(v) === (SET.pinHash || PIN_HASH);
 let pinV = "";
-const drawDots = () => ($("dots").innerHTML = Array.from({ length: PIN_LEN }, (_, i) => `<i class="${i < pinV.length ? "f" : ""}"></i>`).join(""));
+// خمس محطات على قوس الليل بدل النقاط: يبلغ القمر محطة مع كل رقم
+const ST = [.06, .28, .5, .72, .94], spot = (q) => { const x = 30 + 300 * q; return [isAr() ? 360 - x : x, 158 - 4 * 118 * q * (1 - q)]; };
+$("scene").append(document.querySelector("#sky .depot").cloneNode(true));
+function drawDots() {
+  const n = pinV.length, [x, y] = n ? spot(ST[n - 1]) : [spot(ST[0])[0], 236];
+  $("nightArc").querySelectorAll(".node").forEach((c, i) => c.classList.toggle("f", i < n));
+  $("moon").style.transform = `translate(${x}px,${y}px)`; skyAt(n ? .2 + n * .16 : .1, $("scene"));
+}
 function lockUp() {
-  locked = true; pinV = ""; document.body.classList.add("locked"); $("lockT").textContent = L.enterPin; drawDots();
-  $("keys").innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button data-n="${n}">${n}</button>`).join("") + `<span></span><button data-n="0">0</button><button class="bare" data-n="x" aria-label="${L.erase}">${ic("bksp")}</button>`;
+  locked = true; pinV = ""; document.body.classList.add("locked"); $("lockT").textContent = L.enterPin;
+  const line = Array.from({ length: 41 }, (_, j) => spot(ST[0] + (ST[4] - ST[0]) * j / 40).map((v) => v.toFixed(1)).join(" ")).join("L");
+  $("nightArc").innerHTML = `<path d="M${line}" fill="none" stroke="#fff6" stroke-width="2" stroke-dasharray="1 8" stroke-linecap="round"/>${ST.map((q) => { const [x, y] = spot(q); return `<circle class="node" cx="${x}" cy="${y}" r="6"/>`; }).join("")}<g id="moon"><circle r="30" fill="#ffd27a2e"/><circle r="17" fill="#ffe3ab"/><circle cx="-5" cy="-3" r="3.4" fill="#e2b45e"/><circle cx="5" cy="5" r="2.5" fill="#e2b45e"/></g>`;
+  drawDots();
+  $("keys").innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button data-n="${n}">${n}</button>`).join("") + (SET.faceId ? `<button class="bare" data-n="f" aria-label="${L.faceUse}">${ic("face")}</button>` : "<span></span>") + `<button data-n="0">0</button><button class="bare" data-n="x" aria-label="${L.erase}">${ic("bksp")}</button>`;
   if (!$("lock").open) $("lock").showModal();            // آخر نافذة تُفتح تكون فوق الجميع
+  $("lockT").focus({ preventScroll: true });
+}
+async function unlock() {
+  locked = false; document.body.classList.remove("locked"); $("lock").close(); await render();
+  if (faceOk && !SET.faceId && !SET.faceAsked) { SET.faceAsked = 1; saveSet(); toast(L.faceOffer, L.faceGo, faceSetup); }
 }
 async function key(n) {
-  if (!locked || pinV.length >= PIN_LEN) return;
+  if (!locked) return; if (n === "f") return faceOpen(); if (pinV.length >= PIN_LEN) return;
   if (n === "x") { pinV = pinV.slice(0, -1); drawDots(); return; }
-  pinV += n; drawDots(); if (pinV.length < PIN_LEN) return;
-  if (await pinOk(pinV)) { locked = false; document.body.classList.remove("locked"); $("lock").close(); render(); return; }
-  $("lockT").textContent = L.wrongPin; $("dots").classList.add("bad"); setTimeout(() => { pinV = ""; $("dots").classList.remove("bad"); drawDots(); }, 350);
+  pinV += n; $("lockT").textContent = L.enterPin; drawDots(); if (pinV.length < PIN_LEN) return;
+  if (await pinOk(pinV)) { setTimeout(unlock, 380); return; }
+  $("lockT").textContent = L.wrongPin; $("lock").classList.add("bad"); setTimeout(() => { pinV = ""; $("lock").classList.remove("bad"); drawDots(); }, 450);
 }
+// ----- بصمة الوجه أو الإصبع: اختيارية، والجهاز نفسه يتحقق منها. رمز القفل يبقى يعمل دائمًا
+let faceOk = false, faceBusy = false;
+const rnd = (n) => crypto.getRandomValues(new Uint8Array(n)), toB = (b) => btoa(String.fromCharCode(...new Uint8Array(b))), fromB = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const faceReady = (async () => { try { faceOk = !!window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch (e) {} })();
+async function faceSetup() {
+  try {
+    const c = await navigator.credentials.create({ publicKey: { challenge: rnd(32), rp: { name: "ZAR Shift" }, user: { id: rnd(16), name: "ZAR Shift", displayName: "ZAR Shift" }, pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }], authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" }, timeout: 60000 } });
+    SET.faceId = toB(c.rawId); saveSet(); toast(L.faceOn);
+  } catch (e) { toast(L.faceErr); }
+  if (curPage === "set") renderSet();
+}
+async function faceOpen() {
+  if (faceBusy) return; faceBusy = true;
+  try {
+    const c = await navigator.credentials.get({ publicKey: { challenge: rnd(32), allowCredentials: [{ type: "public-key", id: fromB(SET.faceId), transports: ["internal"] }], userVerification: "required", timeout: 60000 } });
+    // البتّ الثالث في بيانات الجهاز يعني أن البصمة تحققت فعلًا
+    if (locked && c && toB(c.rawId) === SET.faceId && new Uint8Array(c.response.authenticatorData)[32] & 4) { pinV = "•".repeat(PIN_LEN); drawDots(); setTimeout(unlock, 380); }
+  } catch (e) {} finally { faceBusy = false; }
+}
+$("faceSeg").onclick = (ev) => { const b = ev.target.closest("button"); if (!b) return; if (b.dataset.v === "off") { SET.faceId = ""; saveSet(); renderSet(); } else if (!SET.faceId) faceSetup(); };
 $("keys").onclick = (ev) => { const b = ev.target.closest("[data-n]"); if (b) key(b.dataset.n); };
 $("lock").addEventListener("keydown", (ev) => { const k = latin(ev.key); if (/^\d$/.test(k)) key(k); else if (k === "Backspace") key("x"); });
 $("lock").addEventListener("cancel", (ev) => ev.preventDefault());
@@ -728,13 +771,13 @@ let hiddenAt = 0;
 document.addEventListener("visibilitychange", () => {
   document.body.classList.toggle("veil", document.hidden);   // إخفاء المحتوى عن معاينة التطبيقات المفتوحة
   if (document.hidden) { hiddenAt = Date.now(); return; }
-  const away = Date.now() - hiddenAt; if (away > 30000) lockUp();
+  const away = Date.now() - hiddenAt; if (away > 30000 && !faceBusy) lockUp();
   if (curPage === "night") { if (away > 3600000 && nDate !== shiftDate() && !$("m-night").open) nDate = shiftDate(); render(); }
 });
 
 async function boot() {
   applyTheme(); applyLang(); lockUp(); if (!SET.firstUse) { SET.firstUse = Date.now(); saveSet(); }
-  await store.open(); if (!locked) render();   // لا تُقرأ البيانات قبل إدخال الرمز
+  await store.open(); await faceReady; if (!locked) render();   // لا تُقرأ البيانات قبل إدخال الرمز
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 }

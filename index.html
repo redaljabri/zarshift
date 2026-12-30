@@ -97,12 +97,12 @@
     <label class="opt col1"><span data-t="siteName"></span><input id="sSite"></label>
   </div>
   <h2 data-t="security"></h2>
-  <div class="panel"><button class="opt go" id="sPin"><span data-t="changePin"></span><i data-chev></i></button></div>
+  <div class="panel"><div class="opt" id="faceRow"><span data-t="face"></span><div class="seg" id="faceSeg"><button data-v="on" data-t="on"></button><button data-v="off" data-t="off"></button></div></div><button class="opt go" id="sPin"><span data-t="changePin"></span><i data-chev></i></button></div>
   <h2 data-t="backup"></h2>
   <p class="hint" data-t="backupHint"></p>
   <p class="hint" id="lastBk"></p>
   <div class="acts"><button class="btn" id="sExport" data-t="export" data-i="down"></button><button class="btn s" id="sImport" data-t="import" data-i="up"></button></div>
-  <p class="ver">ZAR Shift 14</p>
+  <p class="ver">ZAR Shift 15</p>
 </div></main>
 
 <nav class="tabs" id="tabs">
@@ -125,10 +125,11 @@
 
 <!-- القفل -->
 <dialog id="lock">
-  <img src="icons/icon-180.png" width="76" height="76" alt="ZAR Shift">
-  <p id="lockT" aria-live="polite"></p>
-  <div class="dots" id="dots" aria-hidden="true"></div>
-  <div class="keys" id="keys" dir="ltr"></div>
+  <div class="scene" id="scene" aria-hidden="true">
+    <div class="stars"></div>
+    <svg class="night-arc" id="nightArc" viewBox="0 0 360 190"></svg>
+  </div>
+  <div class="pad"><p id="lockT" tabindex="-1" aria-live="polite"></p><div class="keys" id="keys" dir="ltr"></div></div>
 </dialog>
 
 <div class="toast" id="toast" role="status"></div>
