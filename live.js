@@ -87,7 +87,8 @@ async function liveSync() {
     }
     await liveStaff(K); liveState = "ok";
   } catch (e) { liveState = "net"; } finally { liveBusy = false; }
-  if (curPage === "night" && !locked && !document.querySelector("dialog[open]") && (hit || was !== liveState || !night)) renderNight();
+  if ($("m-nb").open && !locked) { if (hit) nbDraw(); }
+  else if ((curPage === "night" || curPage === "docs") && !locked && !document.querySelector("dialog[open]") && (hit || was !== liveState || !night)) render();
   else if (curPage === "set" && was !== liveState) drawLiveSet();
 }
 setInterval(liveSync, LIVE_EVERY); addEventListener("online", liveSync);
@@ -119,15 +120,14 @@ const hm = (t) => new Date(t).toTimeString().slice(0, 5), sepL = () => isAr() ? 
 
 // ----- العرض في صفحة المناوبة
 async function drawLive(emps) {
-  const box = $("liveBox"), n = night, sh = liveSheets(n), today = nDate === shiftDate(); box.hidden = !(sh.length || (SET.link && today)); if (box.hidden) return;
+  const box = $("liveBox"), n = night, sh = liveSheets(n), today = nDate === shiftDate();
+  $("lvState").className = "lv " + (liveState || "wait"); $("lvState").textContent = SET.link && today ? (liveState === "net" ? L.lvOff : liveState === "ok" ? L.lvOn : L.lvWait) : ""; box.hidden = !sh.length; if (box.hidden) return;
   const c = await liveCheckOf(n); if (night !== n) return;
   const nm = (s) => { const e = emps.find((x) => x.id === liveWhoOf(s, emps)); return e ? e.name : s.name || L.lvNoName; };
-  const nOpen = sh.filter(liveIsOpen).length, last = sh.reduce((m, s) => { const x = s.items[s.items.length - 1]; return !x ? m : !m || x[1] > m.t ? { t: x[1], n: x[0], s } : m; }, null);
+  const last = sh.reduce((m, s) => { const x = s.items[s.items.length - 1]; return !x ? m : !m || x[1] > m.t ? { t: x[1], n: x[0], s } : m; }, null);
   const unk = [...new Set(sh.filter((s) => s.name && !liveWhoOf(s, emps)).map((s) => s.name))];
-  $("lvState").className = "lv " + (liveState || "wait"); $("lvState").textContent = SET.link && today ? (liveState === "net" ? L.lvOff : liveState === "ok" ? L.lvOn : L.lvWait) : "";
-  box.querySelector("[data-b]").innerHTML = !sh.length ? `<p class="hint">${L.lvEmpty}</p>` :
-    `<div class="figs"><div><b>${num(c.count)}</b><span>${L.lvDocs}</span></div><div><b class="${c.miss.length ? "warn" : ""}">${num(c.miss.length)}</b><span>${L.lvMiss}</span></div><div><b class="${c.dup.length ? "bad" : ""}">${num(c.dup.length)}</b><span>${L.lvDup}</span></div></div>
-    ${last ? `<p class="hint">${L.lvLast(`<bdi>${esc(last.n)}</bdi>`, esc(nm(last.s)), `<bdi>${hm(last.t)}</bdi>`)}</p>` : ""}${nOpen ? `<p class="hint">${L.lvOpen(nOpen)}</p>` : ""}${sh.some((s) => s.items.some((x) => x[2])) ? `<p class="hint">${L.ckCount(num(new Set(sh.flatMap((s) => s.items.filter((x) => x[2]).map((x) => x[0]))).size), num(c.count))}</p>` : ""}` +
+  box.querySelector("[data-b]").innerHTML = `<div class="figs"><div><b>${num(c.count)}</b><span>${L.lvDocs}</span></div><div><b class="${c.miss.length ? "warn" : ""}">${num(c.miss.length)}</b><span>${L.lvMiss}</span></div><div><b class="${c.dup.length ? "bad" : ""}">${num(c.dup.length)}</b><span>${L.lvDup}</span></div></div>
+    ${last ? `<p class="hint">${L.lvLast(`<bdi>${esc(last.n)}</bdi>`, esc(nm(last.s)), `<bdi>${hm(last.t)}</bdi>`)}</p>` : ""}${sh.some((s) => s.items.some((x) => x[2])) ? `<p class="hint">${L.ckCount(num(new Set(sh.flatMap((s) => s.items.filter((x) => x[2]).map((x) => x[0]))).size), num(c.count))}</p>` : ""}` +
     unk.map((u) => `<div class="nudge"><span>${L.lvWho(esc(u))}</span><button class="lnk" data-who="${esc(u)}">${L.lvPick}</button></div>`).join("") +
     (c.dup.length || c.miss.length || c.far.length ? `<button class="btn s" data-more>${L.lvMore}</button>` : "");
   box.onclick = (ev) => { const b = ev.target.closest("button"); if (!b) return; if (b.dataset.who) livePick(b.dataset.who, emps); else if ("more" in b.dataset) liveDetails(c, nm); };

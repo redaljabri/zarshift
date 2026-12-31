@@ -307,3 +307,31 @@ span.lv:empty{display:none}
 .dc{padding:12px 0;border-bottom:1px solid var(--line)}.dc p{color:var(--mut);font-size:14px}.dc p.er{color:var(--a)}.dc .btn{margin-top:8px}
 #dcForm input{flex:1}#dcForm input:placeholder-shown{direction:inherit;text-align:start}
 .ckb{display:flex;gap:8px}#ckSum{color:var(--a);font-size:20px}
+
+/* المستندات: صف واحد في المناوبة، وصفحة كاملة خلفه */
+.top .gr{flex:1;min-width:0}
+.dlink{width:100%;display:flex;align-items:center;gap:14px;padding:14px 16px;margin-top:20px;border-radius:16px;background:var(--sur);text-align:start;min-height:72px}
+.dlink .nm b{font-size:17px}.dlink small.bad{color:var(--a);font-weight:600}
+.dlink strong,.nb strong{font-size:24px;font-weight:700}
+.dlink svg{flex:none;color:var(--mut)}
+#p-docs .er1{display:flex;align-items:center;gap:10px}.er1 .nm{flex:1}#p-docs .er1 p{overflow-wrap:anywhere}
+#dNext:disabled{opacity:.3}
+.nbs{display:grid;gap:8px}
+#liveBox{margin-top:24px}
+/* كل دفتر ورقة بخطوطها الزرقاء كما هي على الحاسوب */
+.nb{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:12px 16px;min-height:64px;background:var(--sur);border-radius:6px 14px 14px 6px;border-inline-start:5px solid var(--line)}
+.nb.on{border-inline-start-color:#2f7de1}
+.nb .nm{flex:1;min-width:0}.nb small{display:block}
+[dir=rtl] .nb{border-radius:14px 6px 6px 14px}
+#m-nb .top{margin-bottom:14px}
+#m-nb{padding-inline:10px}
+.sheetp{background:#fff;color:#111;padding:8px 6px;margin-bottom:14px}
+.sheetp table{width:100%;border-collapse:collapse;direction:ltr;table-layout:fixed}
+.sheetp tr:nth-child(n) td{border:1.5px solid #2f7de1;height:25px;padding:0;text-align:center}
+.sheetp .i{width:8.5%;font-weight:700;font-size:10.5px}
+.sheetp .v{width:16.5%;font-family:Consolas,Menlo,"Courier New",monospace;font-size:min(15px,calc((100vw - 32px)*.155/(var(--n)*.62)))}
+.sheetp .v button{display:block;width:100%;height:25px;min-height:0;color:inherit;font:inherit;padding:0;text-align:center}
+.sheetp .bad,.key .bad::before{background:#ffc9c4}.sheetp .dup,.key .dup::before{background:#ffe2a8}
+.sheetp .ft{border:1.5px solid #2f7de1;border-top:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding:8px 10px;font-weight:700;font-size:13px}
+.sheetp .ft span{font-weight:400;color:#1e3a8a}
+.key{display:flex;gap:16px;font-size:13.5px}.key span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:3px;margin-inline-end:6px;vertical-align:-2px}

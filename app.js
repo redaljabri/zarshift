@@ -42,6 +42,10 @@ const I18N = {
     next: "الموظف التالي", done: "تم", viewP: "عرض الورقة", replaceP: "استبدال", more: "زيادة", less: "إنقاص",
     rate: "نسبة الحضور", perNight: "الإنجاز كل ليلة", chartHint: "المس عمودًا لترى تفاصيل ليلته.", total: "المجموع", nightsN: "ليالٍ مسجّلة", moreW: "المزيد",
     puT: "الإشعارات والتطبيق مغلق", puOn: "تعمل", puOff: "تفعيل", puOffB: "إيقاف", puOffQ: "لن يصلك إشعار بالفروق والتطبيق مغلق. ستبقى تظهر داخل التطبيق.", puHome: "أضف التطبيق إلى الشاشة الرئيسية وافتحه منها أولًا", puDenied: "الإشعارات ممنوعة. اسمح بها من إعدادات الهاتف", puDone: "فُعّلت، وسيصلك إشعار تجربة", puOld: "الوسيط نسخة قديمة. حدّثه في Cloudflare", puFail: "لم تُفعَّل",
+    docs: "المستندات", back: "رجوع", docsNew: (n) => `فروق بانتظار مراجعتك: ${n}`, docsOpen: (n) => n ? `دفاتر مفتوحة: ${n}` : "لا يوجد دفتر مفتوح", dcFindPh: "ابحث برقم المستند",
+    nbOpen: "الدفاتر المفتوحة الآن", nbDone: "الدفاتر المغلقة", nbNone: "لا يوجد دفتر مفتوح الآن. يظهر الدفتر هنا عندما يختار الموظف اسمه.", nbNonePast: "لا يوجد دفتر مفتوح في هذه المناوبة.", nbSince: (a) => `مفتوح منذ ${a}`, nbFromTo: (a, b) => `من ${a} إلى ${b}`, nbLast: (n, t) => `آخر مستند ${n} في ${t}`, nbTitle: (n) => `دفتر ${n}`, nbCount: (n) => `عدد المستندات: ${n}`,
+    nbName: "الاسم", nbDate: "التاريخ", nbIn: "وقت الدخول", nbOut: "وقت الخروج", nbPage: "صفحة", nbBad: "فرق أو خطأ", nbDup: "رقم مكرر", nbTap: "اضغط على أي رقم لعرض وقته أو تسجيل خطأ عليه.",
+    erTitle: "الأخطاء المسجلة", erNone: "لا توجد أخطاء مسجلة في هذه المناوبة.", erMonth: (n) => `هذا الشهر: ${n}`, erDel: "حُذف الخطأ",
     ckTitle: "فروق بانتظار مراجعتك", ckf: { d: "رقم المستند", l: "اللتر", b: "البرميل", k: "الكيلوغرام" }, ckDiff: (f, a, b) => `${f}: كُتب ${a} وفي الورقة ${b}`, ckPaper: (b) => `الورقة الممسوحة تعود إلى المستند ${b}`, ckNo: "ليس خطأ", ckNoDone: "أُزيل الفرق", ckNew: (d, n) => `فرق في المستند ${d}، ${n}`, ckNewN: (n) => `فروق جديدة: ${n}`, ckMore: (n) => `فروق أخرى: ${n}`, ckCount: (a, b) => `دُقّق مع الورقة ${a} من ${b}`,
     dcFind: "البحث عن مستند", dcPh: "رقم المستند", dcTitle: "المستند", dcErr: "تسجيل خطأ", dcNone: "لم يصل هذا الرقم من أي لابتوب. يمكنك تسجيل الخطأ على موظف تختاره.", dcMore: (n) => `نتائج أخرى: ${n}. اكتب الرقم كاملًا.`,
     dcType: "نوع الخطأ", dcNote: "تفاصيل (اختياري)", dcPickEmp: "اختر الموظف", dcPickType: "اختر نوع الخطأ", dcDoc: (n) => `المستند ${n}`, dcSaved: (n) => `سُجّل الخطأ في سجل ${n}`, errs: { qty: "الكمية أو الوزن", drv: "السائق", veh: "رقم المركبة", doc: "رقم المستند", prod: "المنتوج أو الوجهة", oth: "خطأ آخر" },
@@ -94,6 +98,10 @@ const I18N = {
     next: "Next employee", done: "Done", viewP: "View sheet", replaceP: "Replace", more: "Increase", less: "Decrease",
     rate: "Attendance rate", perNight: "Output per night", chartHint: "Tap a bar to see that night.", total: "Total", nightsN: "Nights recorded", moreW: "More",
     puT: "Notify me when the app is closed", puOn: "On", puOff: "Turn on", puOffB: "Turn off", puOffQ: "You won’t be notified of differences while the app is closed. They still show inside the app.", puHome: "Add the app to your Home Screen and open it from there first", puDenied: "Notifications are blocked. Allow them in your phone’s settings", puDone: "On. A test notification is on its way", puOld: "The relay is an old version. Update it in Cloudflare", puFail: "Couldn’t turn on",
+    docs: "Documents", back: "Back", docsNew: (n) => `Differences to review: ${n}`, docsOpen: (n) => n ? `Open notebooks: ${n}` : "No open notebooks", dcFindPh: "Search by document number",
+    nbOpen: "Open notebooks", nbDone: "Closed notebooks", nbNone: "No notebook is open. One appears here when an employee picks their name.", nbNonePast: "No notebook is open in this shift.", nbSince: (a) => `Open since ${a}`, nbFromTo: (a, b) => `${a} to ${b}`, nbLast: (n, t) => `Last document ${n} at ${t}`, nbTitle: (n) => `${n}’s notebook`, nbCount: (n) => `Documents: ${n}`,
+    nbName: "Name", nbDate: "Date", nbIn: "Time in", nbOut: "Time out", nbPage: "Page", nbBad: "Difference or mistake", nbDup: "Duplicate number", nbTap: "Tap a number to see its time or log a mistake.",
+    erTitle: "Logged mistakes", erNone: "No mistakes logged in this shift.", erMonth: (n) => `This month: ${n}`, erDel: "Mistake deleted",
     ckTitle: "Differences to review", ckf: { d: "Document number", l: "Litres", b: "Barrels", k: "Kilograms" }, ckDiff: (f, a, b) => `${f}: typed ${a}, paper says ${b}`, ckPaper: (b) => `The scanned paper belongs to document ${b}`, ckNo: "Not a mistake", ckNoDone: "Difference dismissed", ckNew: (d, n) => `Difference in document ${d}, ${n}`, ckNewN: (n) => `${n} new differences`, ckMore: (n) => `${n} more`, ckCount: (a, b) => `${a} of ${b} checked against the paper`,
     dcFind: "Find a document", dcPh: "Document number", dcTitle: "Document", dcErr: "Log a mistake", dcNone: "No laptop sent this number. You can still log the mistake against an employee you choose.", dcMore: (n) => `${n} more results. Type the full number.`,
     dcType: "Type of mistake", dcNote: "Details (optional)", dcPickEmp: "Choose the employee", dcPickType: "Choose the type of mistake", dcDoc: (n) => `Document ${n}`, dcSaved: (n) => `Mistake logged for ${n}`, errs: { qty: "Quantity or weight", drv: "Driver", veh: "Vehicle number", doc: "Document number", prod: "Product or destination", oth: "Other mistake" },
@@ -148,6 +156,7 @@ function applyLang() {
   // الأسهم مرسومة كي لا يقلبها اتجاه النص: السابق نحو بداية السطر، والتالي نحو نهايته
   ["nPrev", "rPrev"].forEach((i) => ($(i).innerHTML = ic(isAr() ? "R" : "L"))); ["nNext", "rNext"].forEach((i) => ($(i).innerHTML = ic(isAr() ? "L" : "R")));
   document.querySelectorAll("[data-chev]").forEach((e) => (e.innerHTML = ic(isAr() ? "L" : "R")));
+  $("dBack").innerHTML = ic(isAr() ? "R" : "L"); $("dPrev").innerHTML = ic(isAr() ? "R" : "L"); $("dNext").innerHTML = ic(isAr() ? "L" : "R");
   $("evAdd").innerHTML = ic("plus"); $("dcGo").innerHTML = ic("find"); $("pvClose").innerHTML = ic("x");
   press("langSeg", SET.lang); press("themeSeg", SET.theme);
 }
@@ -185,15 +194,16 @@ const digits = (s) => latin(s).replace(/\D/g, "");
 const fold = (s) => latin(s).toLowerCase().replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه");
 const num = (n) => (+n || 0).toLocaleString("en-US");
 let toastT;
+const toastEl = $("toast");
 function toast(t, act, fn) {
-  const e = $("toast"), open = [...document.querySelectorAll("dialog[open]:not(#lock)")].pop();
+  const e = toastEl, open = [...document.querySelectorAll("dialog[open]:not(#lock)")].pop();
   (open || document.body).append(e);                     // النافذة المفتوحة تغطي الصفحة، فنُظهر الرسالة داخلها
   e.textContent = t; if (act) { const b = document.createElement("button"); b.textContent = act; b.onclick = () => { e.classList.remove("on"); fn(); }; e.append(b); }
   e.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove("on"), act ? 6000 : 2400);
 }
 const openD = (d) => { if (!d.open) d.showModal(); d.scrollTop = 0; };
 document.querySelectorAll("dialog:not(#lock)").forEach((d) => {
-  d.addEventListener("close", () => { if (d.contains($("toast"))) document.body.append($("toast")); });
+  d.addEventListener("close", () => { if (d.contains(toastEl)) document.body.append(toastEl); });
   if (!d.classList.contains("full")) d.addEventListener("click", (e) => { if (e.target === d && d.id !== "m-pin") d.close(); });
 });
 function ask(text, yes) {
@@ -237,9 +247,9 @@ async function giveFile(file) {
 // ======================= التبويبات =======================
 let curPage = "night", locked = true;
 function go(p) { curPage = p; document.querySelectorAll(".page").forEach((s) => s.classList.toggle("on", s.id === "p-" + p));
-  document.querySelectorAll("#tabs button").forEach((b) => { b.classList.toggle("on", b.dataset.p === p); b.toggleAttribute("aria-current", b.dataset.p === p); }); return render(); }
+  document.querySelectorAll("#tabs button").forEach((b) => { const on = b.dataset.p === (p === "docs" ? "night" : p); b.classList.toggle("on", on); b.toggleAttribute("aria-current", on); }); return render(); }
 $("tabs").onclick = (e) => { const b = e.target.closest("button"); if (b) go(b.dataset.p); };
-const render = () => locked ? undefined : ({ night: renderNight, emps: renderEmps, rep: renderRep, set: renderSet }[curPage])();
+const render = () => locked ? undefined : ({ night: renderNight, docs: renderDocs, emps: renderEmps, rep: renderRep, set: renderSet }[curPage])();
 
 // ======================= السماء =======================
 // ألوان السماء عند مراحل المناوبة: غروب، ليل، فجر
@@ -313,7 +323,7 @@ async function renderNight() {
     if (seq !== nSeq) return;
     $("nList").innerHTML = html.join("");
   }
-  stats(emps); await drawLive(emps); await drawChk();
+  stats(emps); await drawChk(); await drawLink();
 }
 function stats(emps) {
   const rs = emps.map((e) => [e, night.e[e.id] || {}]), un = rs.filter(([, r]) => !r.st).length;
@@ -321,7 +331,6 @@ function stats(emps) {
   $("tally").innerHTML = STS.map((s) => [s, rs.filter(([, r]) => r.st === s).length]).filter(([, c]) => c).map(([s, c]) => `<span class="pill ${s}">${ic(s)}${L["st_" + s]} ${c}</span>`).join("") + (un ? `<span class="none">${L.unset(un)}</span>` : "");
   $("covBox").hidden = $("totBox").hidden = !emps.length;
   $("cov").innerHTML = POSTS.map((p) => { const who = rs.filter(([e, r]) => works(r) && postOf(e, r) === p).map(([e]) => e.name.trim().split(/\s+/)[0]); return `<div class="${who.length ? "" : "gap"}"><b>${L.roles[p]}</b><small>${esc(who.join(isAr() ? "، " : ", ")) || L.nobody}</small></div>`; }).join("");
-  drawRank(rs);
   $("figs").innerHTML = WK.map((k) => `<div><b>${num(rs.reduce((s, [, r]) => s + (+r[k] || 0), 0))}</b><span>${L["w_" + k]}</span></div>`).join("");
 }
 // من أنجز أكثر في هذه المناوبة: الأعلى أولًا. من عمل في الإصدار ولم يسجّل شيئًا يظهر بصفر
@@ -366,7 +375,7 @@ async function nightSheet(id) {
     else if ("pic" in d) pickImage(!!d.pic, async (bid) => { const o = r.paper; r.paper = bid; await redo(); if (o) del("blobs", o); });
   };
   M.oninput = (ev) => { const k = ev.target.dataset.k; if (!k) return; r[k] = ev.target.value = digits(ev.target.value); saveNight(); };
-  M.onclose = () => { if (curPage === "night") renderNight(); };
+  M.onclose = () => { if (curPage === "night" || curPage === "docs") render(); };
   openD(M);
 }
 // أحداث المناوبة، مرتبة من بدايتها: ما بعد منتصف الليل يأتي بعد المساء
@@ -383,7 +392,7 @@ $("evForm").onsubmit = (ev) => {
 $("evList").onclick = (ev) => { const b = ev.target.closest("[data-id]"); if (!b) return; const n = night, was = n.log; n.log = was.filter((x) => x.id !== b.dataset.id); put("nights", n); drawEvents();
   toast(L.delete, L.undo, () => { n.log = was; put("nights", n); if (night === n) drawEvents(); }); };
 $("nNote").addEventListener("input", () => { night.note = $("nNote").value; saveNight(); });
-const goDay = (d) => { nDate = d; return renderNight(); };
+const goDay = (d) => { nDate = d; return render(); };
 $("nPrev").onclick = () => goDay(addDays(nDate, -1));
 $("nNext").onclick = () => goDay(addDays(nDate, 1));
 $("nToday").onclick = () => goDay(shiftDate());
@@ -809,7 +818,7 @@ document.addEventListener("visibilitychange", () => {
   document.body.classList.toggle("veil", document.hidden);   // إخفاء المحتوى عن معاينة التطبيقات المفتوحة
   if (document.hidden) { hiddenAt = Date.now(); return; }
   const away = Date.now() - hiddenAt; if (away > LOCK_AFTER && !faceBusy) lockUp();
-  if (curPage === "night") { if (away > 3600000 && nDate !== shiftDate() && !$("m-night").open) nDate = shiftDate(); render(); }
+  if (curPage === "night" || curPage === "docs") { if (away > 3600000 && nDate !== shiftDate() && !$("m-night").open && !$("m-nb").open) nDate = shiftDate(); render(); }
   liveSync();
 });
 

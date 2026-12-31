@@ -42,5 +42,5 @@ let pLine = Promise.resolve();                          // إشعاران معً
 self.addEventListener("push", (e) => { pLine = pLine.then(pRun, pRun); e.waitUntil(pLine); });
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((c) => c[0] ? c[0].focus() : self.clients.openWindow("./")));
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((c) => { if (!c[0]) return self.clients.openWindow("./#docs"); c[0].postMessage("docs"); return c[0].focus(); }));
 });

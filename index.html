@@ -40,7 +40,7 @@
   <div class="wrap night">
     <div class="col">
       <div id="nudge"></div>
-      <section id="ckBox" hidden><div class="hd"><h2 data-t="ckTitle"></h2><strong id="ckSum"></strong></div><div data-b></div></section>
+      <button class="dlink" id="dLink"></button>
       <section class="rot" id="cyc"></section>
       <section id="attBox">
         <div class="hd"><h2 data-t="rep_att"></h2><button class="lnk" id="nAll"></button></div>
@@ -49,9 +49,6 @@
       </section>
     </div>
     <div class="col">
-      <section id="rankBox" hidden><div class="hd"><h2 data-t="rank"></h2><small id="rankSum"></small></div><ol class="rank" id="rank"></ol></section>
-      <section id="dcBox"><div class="hd"><h2><label for="dcNo" data-t="dcFind"></label></h2></div><form class="evform" id="dcForm"><input id="dcNo" inputmode="numeric" dir="ltr" autocomplete="off" data-ph="dcPh"><button class="ib solid" id="dcGo" data-tl="dcFind"></button></form></section>
-      <section id="liveBox" hidden><div class="hd"><h2 data-t="lvBox"></h2><span class="lv" id="lvState" role="status"></span></div><div data-b></div></section>
       <section id="covBox"><div class="hd"><h2 data-t="coverage"></h2></div><div class="cov" id="cov"></div></section>
       <section id="totBox"><div class="hd"><h2 data-t="output"></h2></div><div class="figs" id="figs"></div></section>
       <section>
@@ -64,6 +61,18 @@
     </div>
   </div>
 </main>
+
+<!-- المستندات: تُفتح من صفحة المناوبة -->
+<main class="page" id="p-docs"><div class="wrap narrow">
+  <header class="top"><button class="ib" id="dBack" data-tl="back"></button><div class="gr"><h1 data-t="docs"></h1><small id="dDay"></small></div><div class="pair"><button class="ib" id="dPrev" data-tl="prevDay"></button><button class="ib" id="dNext" data-tl="nextDay"></button></div></header>
+  <section id="dcBox"><form class="evform" id="dcForm"><input id="dcNo" inputmode="numeric" dir="ltr" autocomplete="off" data-ph="dcFindPh" data-tl="dcFind"><button class="ib solid" id="dcGo" data-tl="dcFind"></button></form></section>
+  <section id="liveBox" hidden><div data-b></div></section>
+  <section id="ckBox" hidden><div class="hd"><h2 data-t="ckTitle"></h2><strong id="ckSum"></strong></div><div data-b></div></section>
+  <section id="nbBox"><div class="hd"><h2 data-t="nbOpen"></h2><span class="lv" id="lvState" role="status"></span></div><div class="nbs" id="nbOpen"></div></section>
+  <section id="nbOld" hidden><div class="hd"><h2 data-t="nbDone"></h2></div><div class="nbs" id="nbDone"></div></section>
+  <section id="erBox"><div class="hd"><h2 data-t="erTitle"></h2><small id="erSum"></small></div><div id="erList"></div></section>
+  <section id="rankBox" hidden><div class="hd"><h2 data-t="rank"></h2><small id="rankSum"></small></div><ol class="rank" id="rank"></ol></section>
+</div></main>
 
 <!-- الموظفون -->
 <main class="page" id="p-emps"><div class="wrap">
@@ -109,7 +118,7 @@
   <p class="hint" data-t="backupHint"></p>
   <p class="hint" id="lastBk"></p>
   <div class="acts"><button class="btn" id="sExport" data-t="export" data-i="down"></button><button class="btn s" id="sImport" data-t="import" data-i="up"></button></div>
-  <p class="ver">ZAR Shift 26</p>
+  <p class="ver">ZAR Shift 27</p>
 </div></main>
 
 <nav class="tabs" id="tabs">
@@ -126,6 +135,7 @@
   <div class="pvbar"><button class="ib" id="pvClose" data-tl="close"></button><b id="pvTitle"></b><button class="btn sm" id="pvSave" data-t="pdfSave" data-i="share"></button></div>
   <div id="pvPages"></div>
 </dialog>
+<dialog class="full" id="m-nb"></dialog>
 <dialog class="sheet" id="m-live"></dialog>
 <dialog class="sheet" id="m-pin"></dialog>
 <dialog class="viewer" id="viewer"><img id="viewImg" alt=""></dialog>
@@ -149,5 +159,6 @@
 <script src="docs.js"></script>
 <script src="check.js"></script>
 <script src="push.js"></script>
+<script src="books.js"></script>
 </body>
 </html>
