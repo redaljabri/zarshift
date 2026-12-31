@@ -306,3 +306,4 @@ span.lv:empty{display:none}
 .rank .low strong,.rank .low small{color:var(--l)}.rank .low u{background:var(--l)}
 .dc{padding:12px 0;border-bottom:1px solid var(--line)}.dc p{color:var(--mut);font-size:14px}.dc p.er{color:var(--a)}.dc .btn{margin-top:8px}
 #dcForm input{flex:1}#dcForm input:placeholder-shown{direction:inherit;text-align:start}
+.ckb{display:flex;gap:8px}#ckSum{color:var(--a);font-size:20px}

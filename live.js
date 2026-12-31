@@ -14,7 +14,7 @@ async function liveOpen(body) {
   const key = await crypto.subtle.importKey("raw", await crypto.subtle.digest("SHA-256", bits), "AES-GCM", false, ["decrypt"]);
   const d = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct)));
   if (typeof d.id !== "string" || !Array.isArray(d.items)) throw 0;
-  return { id: d.id, start: +d.start || 0, in: +d.in || 0, out: +d.out || 0, name: String(d.name || "").slice(0, 60), emp: typeof d.emp === "string" ? d.emp.slice(0, 40) : "", items: d.items.filter((x) => Array.isArray(x) && x[0] && +x[1]).map(([n, t]) => [latin(n).slice(0, 24), +t]) };
+  return { id: d.id, start: +d.start || 0, in: +d.in || 0, out: +d.out || 0, name: String(d.name || "").slice(0, 60), emp: typeof d.emp === "string" ? d.emp.slice(0, 40) : "", items: d.items.filter((x) => Array.isArray(x) && x[0] && +x[1]).map(([n, t, c]) => { const r = ckRes(c); return r ? [latin(n).slice(0, 24), +t, r] : [latin(n).slice(0, 24), +t]; }) };
 }
 const liveCode = () => { const K = SET.link; return `ZS1.${K.pub}.${K.room}.${b64u(new TextEncoder().encode(K.url))}`; };
 const liveGet = async (url, tok, after) => { const r = await fetch(`${url}/read?after=${after}`, { headers: { Authorization: "Bearer " + tok }, cache: "no-store", signal: AbortSignal.timeout(12000) }); if (!r.ok) throw new Error("net"); return r.json(); };
@@ -82,7 +82,7 @@ async function liveSync() {
       if (r.last < K.seq) { K.seq = 0; delete K.staff; saveSet(); continue; }          // الوسيط أُعيد إنشاؤه
       if (!r.rows.length) break;
       const ok = []; for (const x of r.rows) { try { ok.push(await liveOpen(x.body)); } catch (e) {} }
-      const ds = await liveStore(ok); hit = hit || ds.has(nDate);
+      const ds = await liveStore(ok); if (ok.length && !locked) await drawChk(); hit = hit || ds.has(nDate);
       K.seq = r.rows[r.rows.length - 1].seq; saveSet(); if (r.rows.length < 100) break;
     }
     await liveStaff(K); liveState = "ok";
@@ -127,7 +127,7 @@ async function drawLive(emps) {
   $("lvState").className = "lv " + (liveState || "wait"); $("lvState").textContent = SET.link && today ? (liveState === "net" ? L.lvOff : liveState === "ok" ? L.lvOn : L.lvWait) : "";
   box.querySelector("[data-b]").innerHTML = !sh.length ? `<p class="hint">${L.lvEmpty}</p>` :
     `<div class="figs"><div><b>${num(c.count)}</b><span>${L.lvDocs}</span></div><div><b class="${c.miss.length ? "warn" : ""}">${num(c.miss.length)}</b><span>${L.lvMiss}</span></div><div><b class="${c.dup.length ? "bad" : ""}">${num(c.dup.length)}</b><span>${L.lvDup}</span></div></div>
-    ${last ? `<p class="hint">${L.lvLast(`<bdi>${esc(last.n)}</bdi>`, esc(nm(last.s)), `<bdi>${hm(last.t)}</bdi>`)}</p>` : ""}${nOpen ? `<p class="hint">${L.lvOpen(nOpen)}</p>` : ""}` +
+    ${last ? `<p class="hint">${L.lvLast(`<bdi>${esc(last.n)}</bdi>`, esc(nm(last.s)), `<bdi>${hm(last.t)}</bdi>`)}</p>` : ""}${nOpen ? `<p class="hint">${L.lvOpen(nOpen)}</p>` : ""}${sh.some((s) => s.items.some((x) => x[2])) ? `<p class="hint">${L.ckCount(num(new Set(sh.flatMap((s) => s.items.filter((x) => x[2]).map((x) => x[0]))).size), num(c.count))}</p>` : ""}` +
     unk.map((u) => `<div class="nudge"><span>${L.lvWho(esc(u))}</span><button class="lnk" data-who="${esc(u)}">${L.lvPick}</button></div>`).join("") +
     (c.dup.length || c.miss.length || c.far.length ? `<button class="btn s" data-more>${L.lvMore}</button>` : "");
   box.onclick = (ev) => { const b = ev.target.closest("button"); if (!b) return; if (b.dataset.who) livePick(b.dataset.who, emps); else if ("more" in b.dataset) liveDetails(c, nm); };

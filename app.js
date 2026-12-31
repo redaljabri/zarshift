@@ -41,6 +41,7 @@ const I18N = {
     coverage: "توزيع المواقع", nobody: "لا أحد", output: "إنجاز الليلة", events: "أحداث المناوبة", evPh: "ماذا حدث؟ مثل: توقف الميزان", evAdd: "إضافة الحدث", evTime: "وقت الحدث", evEmpty: "دوّن الأعطال والزيارات بوقتها لتظهر في التقرير.",
     next: "الموظف التالي", done: "تم", viewP: "عرض الورقة", replaceP: "استبدال", more: "زيادة", less: "إنقاص",
     rate: "نسبة الحضور", perNight: "الإنجاز كل ليلة", chartHint: "المس عمودًا لترى تفاصيل ليلته.", total: "المجموع", nightsN: "ليالٍ مسجّلة", moreW: "المزيد",
+    ckTitle: "فروق بانتظار مراجعتك", ckf: { d: "رقم المستند", l: "اللتر", b: "البرميل", k: "الكيلوغرام" }, ckDiff: (f, a, b) => `${f}: كُتب ${a} وفي الورقة ${b}`, ckPaper: (b) => `الورقة الممسوحة تعود إلى المستند ${b}`, ckNo: "ليس خطأ", ckNoDone: "أُزيل الفرق", ckNew: (d, n) => `فرق في المستند ${d}، ${n}`, ckNewN: (n) => `فروق جديدة: ${n}`, ckMore: (n) => `فروق أخرى: ${n}`, ckCount: (a, b) => `دُقّق مع الورقة ${a} من ${b}`,
     dcFind: "البحث عن مستند", dcPh: "رقم المستند", dcTitle: "المستند", dcErr: "تسجيل خطأ", dcNone: "لم يصل هذا الرقم من أي لابتوب. يمكنك تسجيل الخطأ على موظف تختاره.", dcMore: (n) => `نتائج أخرى: ${n}. اكتب الرقم كاملًا.`,
     dcType: "نوع الخطأ", dcNote: "تفاصيل (اختياري)", dcPickEmp: "اختر الموظف", dcPickType: "اختر نوع الخطأ", dcDoc: (n) => `المستند ${n}`, dcSaved: (n) => `سُجّل الخطأ في سجل ${n}`, errs: { qty: "الكمية أو الوزن", drv: "السائق", veh: "رقم المركبة", doc: "رقم المستند", prod: "المنتوج أو الوجهة", oth: "خطأ آخر" },
     col_err: "الأخطاء", col_rate: "نسبة الخطأ %", errBy: "أسباب الأخطاء",
@@ -91,6 +92,7 @@ const I18N = {
     coverage: "Post coverage", nobody: "No one", output: "Tonight’s output", events: "Shift events", evPh: "What happened? e.g. scale stopped", evAdd: "Add event", evTime: "Event time", evEmpty: "Log faults and visits with their time so they appear in the report.",
     next: "Next employee", done: "Done", viewP: "View sheet", replaceP: "Replace", more: "Increase", less: "Decrease",
     rate: "Attendance rate", perNight: "Output per night", chartHint: "Tap a bar to see that night.", total: "Total", nightsN: "Nights recorded", moreW: "More",
+    ckTitle: "Differences to review", ckf: { d: "Document number", l: "Litres", b: "Barrels", k: "Kilograms" }, ckDiff: (f, a, b) => `${f}: typed ${a}, paper says ${b}`, ckPaper: (b) => `The scanned paper belongs to document ${b}`, ckNo: "Not a mistake", ckNoDone: "Difference dismissed", ckNew: (d, n) => `Difference in document ${d}, ${n}`, ckNewN: (n) => `${n} new differences`, ckMore: (n) => `${n} more`, ckCount: (a, b) => `${a} of ${b} checked against the paper`,
     dcFind: "Find a document", dcPh: "Document number", dcTitle: "Document", dcErr: "Log a mistake", dcNone: "No laptop sent this number. You can still log the mistake against an employee you choose.", dcMore: (n) => `${n} more results. Type the full number.`,
     dcType: "Type of mistake", dcNote: "Details (optional)", dcPickEmp: "Choose the employee", dcPickType: "Choose the type of mistake", dcDoc: (n) => `Document ${n}`, dcSaved: (n) => `Mistake logged for ${n}`, errs: { qty: "Quantity or weight", drv: "Driver", veh: "Vehicle number", doc: "Document number", prod: "Product or destination", oth: "Other mistake" },
     col_err: "Mistakes", col_rate: "Mistake rate %", errBy: "Causes of mistakes",
@@ -309,7 +311,7 @@ async function renderNight() {
     if (seq !== nSeq) return;
     $("nList").innerHTML = html.join("");
   }
-  stats(emps); await drawLive(emps);
+  stats(emps); await drawLive(emps); await drawChk();
 }
 function stats(emps) {
   const rs = emps.map((e) => [e, night.e[e.id] || {}]), un = rs.filter(([, r]) => !r.st).length;
