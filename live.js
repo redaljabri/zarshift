@@ -166,13 +166,14 @@ function liveOfEmp(id, emps) {
 
 // ----- الإعدادات
 function drawLiveSet() {
-  const K = SET.link; $("lvSet").innerHTML = K ? `<p class="opt"><span>${liveState === "net" ? L.lvOff : L.lvOn}</span><i class="lv ${liveState || "wait"}"></i></p><button class="opt go" data-a="code"><span>${L.lvCode}</span>${ic("share")}</button><button class="opt go" data-a="off"><span>${L.lvUnlink}</span></button>`
+  const K = SET.link; $("lvSet").innerHTML = K ? `<p class="opt"><span>${liveState === "net" ? L.lvOff : L.lvOn}</span><i class="lv ${liveState || "wait"}"></i></p><button class="opt go" data-a="push"><span>${L.puT}</span><b>${K.ep ? L.puOn : L.puOff}</b></button><button class="opt go" data-a="code"><span>${L.lvCode}</span>${ic("share")}</button><button class="opt go" data-a="off"><span>${L.lvUnlink}</span></button>`
     : `<label class="opt col1"><span>${L.lvUrl}</span><input id="lvUrl" dir="ltr" inputmode="url" autocapitalize="off" autocomplete="off" value="${RELAY}"></label><button class="opt go" data-a="on"><span>${L.lvLink}</span></button>`;
   $("lvHint").textContent = K ? K.old ? L.lvOld : L.lvHintOn : L.lvHint;
 }
 $("lvSet").onclick = async (ev) => {
   const a = ev.target.closest("[data-a]")?.dataset.a; if (!a) return;
-  if (a === "code") share(liveCode(), "ZAR Shift");
-  else if (a === "off") { if (await ask(L.lvUnlinkQ, L.lvUnlink)) { delete SET.link; liveState = ""; saveSet(); drawLiveSet(); } }
+  if (a === "push") { if (!SET.link.ep) pushOn(); else if (await ask(L.puOffQ, L.puOffB)) { await pushOff(SET.link); drawLiveSet(); } }
+  else if (a === "code") share(liveCode(), "ZAR Shift");
+  else if (a === "off") { if (await ask(L.lvUnlinkQ, L.lvUnlink)) { if (SET.link.vap) pushOff(SET.link); delete SET.link; liveState = ""; saveSet(); drawLiveSet(); } }
   else { const v = $("lvUrl").value; if (!v.trim()) return $("lvUrl").focus(); toast(L.lvWait); try { await liveConnect(v); drawLiveSet(); toast(L.lvDone); liveSync(); } catch (e) { toast(L.lvBad); } }
 };

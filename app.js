@@ -41,6 +41,7 @@ const I18N = {
     coverage: "توزيع المواقع", nobody: "لا أحد", output: "إنجاز الليلة", events: "أحداث المناوبة", evPh: "ماذا حدث؟ مثل: توقف الميزان", evAdd: "إضافة الحدث", evTime: "وقت الحدث", evEmpty: "دوّن الأعطال والزيارات بوقتها لتظهر في التقرير.",
     next: "الموظف التالي", done: "تم", viewP: "عرض الورقة", replaceP: "استبدال", more: "زيادة", less: "إنقاص",
     rate: "نسبة الحضور", perNight: "الإنجاز كل ليلة", chartHint: "المس عمودًا لترى تفاصيل ليلته.", total: "المجموع", nightsN: "ليالٍ مسجّلة", moreW: "المزيد",
+    puT: "الإشعارات والتطبيق مغلق", puOn: "تعمل", puOff: "تفعيل", puOffB: "إيقاف", puOffQ: "لن يصلك إشعار بالفروق والتطبيق مغلق. ستبقى تظهر داخل التطبيق.", puHome: "أضف التطبيق إلى الشاشة الرئيسية وافتحه منها أولًا", puDenied: "الإشعارات ممنوعة. اسمح بها من إعدادات الهاتف", puDone: "فُعّلت، وسيصلك إشعار تجربة", puOld: "الوسيط نسخة قديمة. حدّثه في Cloudflare", puFail: "لم تُفعَّل",
     ckTitle: "فروق بانتظار مراجعتك", ckf: { d: "رقم المستند", l: "اللتر", b: "البرميل", k: "الكيلوغرام" }, ckDiff: (f, a, b) => `${f}: كُتب ${a} وفي الورقة ${b}`, ckPaper: (b) => `الورقة الممسوحة تعود إلى المستند ${b}`, ckNo: "ليس خطأ", ckNoDone: "أُزيل الفرق", ckNew: (d, n) => `فرق في المستند ${d}، ${n}`, ckNewN: (n) => `فروق جديدة: ${n}`, ckMore: (n) => `فروق أخرى: ${n}`, ckCount: (a, b) => `دُقّق مع الورقة ${a} من ${b}`,
     dcFind: "البحث عن مستند", dcPh: "رقم المستند", dcTitle: "المستند", dcErr: "تسجيل خطأ", dcNone: "لم يصل هذا الرقم من أي لابتوب. يمكنك تسجيل الخطأ على موظف تختاره.", dcMore: (n) => `نتائج أخرى: ${n}. اكتب الرقم كاملًا.`,
     dcType: "نوع الخطأ", dcNote: "تفاصيل (اختياري)", dcPickEmp: "اختر الموظف", dcPickType: "اختر نوع الخطأ", dcDoc: (n) => `المستند ${n}`, dcSaved: (n) => `سُجّل الخطأ في سجل ${n}`, errs: { qty: "الكمية أو الوزن", drv: "السائق", veh: "رقم المركبة", doc: "رقم المستند", prod: "المنتوج أو الوجهة", oth: "خطأ آخر" },
@@ -92,6 +93,7 @@ const I18N = {
     coverage: "Post coverage", nobody: "No one", output: "Tonight’s output", events: "Shift events", evPh: "What happened? e.g. scale stopped", evAdd: "Add event", evTime: "Event time", evEmpty: "Log faults and visits with their time so they appear in the report.",
     next: "Next employee", done: "Done", viewP: "View sheet", replaceP: "Replace", more: "Increase", less: "Decrease",
     rate: "Attendance rate", perNight: "Output per night", chartHint: "Tap a bar to see that night.", total: "Total", nightsN: "Nights recorded", moreW: "More",
+    puT: "Notify me when the app is closed", puOn: "On", puOff: "Turn on", puOffB: "Turn off", puOffQ: "You won’t be notified of differences while the app is closed. They still show inside the app.", puHome: "Add the app to your Home Screen and open it from there first", puDenied: "Notifications are blocked. Allow them in your phone’s settings", puDone: "On. A test notification is on its way", puOld: "The relay is an old version. Update it in Cloudflare", puFail: "Couldn’t turn on",
     ckTitle: "Differences to review", ckf: { d: "Document number", l: "Litres", b: "Barrels", k: "Kilograms" }, ckDiff: (f, a, b) => `${f}: typed ${a}, paper says ${b}`, ckPaper: (b) => `The scanned paper belongs to document ${b}`, ckNo: "Not a mistake", ckNoDone: "Difference dismissed", ckNew: (d, n) => `Difference in document ${d}, ${n}`, ckNewN: (n) => `${n} new differences`, ckMore: (n) => `${n} more`, ckCount: (a, b) => `${a} of ${b} checked against the paper`,
     dcFind: "Find a document", dcPh: "Document number", dcTitle: "Document", dcErr: "Log a mistake", dcNone: "No laptop sent this number. You can still log the mistake against an employee you choose.", dcMore: (n) => `${n} more results. Type the full number.`,
     dcType: "Type of mistake", dcNote: "Details (optional)", dcPickEmp: "Choose the employee", dcPickType: "Choose the type of mistake", dcDoc: (n) => `Document ${n}`, dcSaved: (n) => `Mistake logged for ${n}`, errs: { qty: "Quantity or weight", drv: "Driver", veh: "Vehicle number", doc: "Document number", prod: "Product or destination", oth: "Other mistake" },
@@ -724,7 +726,7 @@ $("impFile").onchange = async (ev) => {
     const blobs = await Promise.all(d.blobs.map(async (b) => { if (!/^data:image\//.test(b.d)) throw 0; return { id: b.id, blob: await (await fetch(b.d)).blob() }; }));
     if (!await ask(L.importConfirm, L.import)) return;
     await store.replace({ emps: d.emps, nights: d.nights, notes: d.notes, blobs });
-    const { pinHash, pin, faceId, ...set } = d.set || {}; Object.assign(SET, set); if (!I18N[SET.lang]) SET.lang = "ar"; if (SET.link) SET.link.seq = 0; saveSet();   // تُجلب المستندات المباشرة من جديد
+    const { pinHash, pin, faceId, ...set } = d.set || {}; Object.assign(SET, set); if (!I18N[SET.lang]) SET.lang = "ar"; if (SET.link) { SET.link.seq = 0; delete SET.link.vap; delete SET.link.ep; } saveSet();   // تُجلب المستندات المباشرة من جديد
     urls = {}; night = null; applyTheme(); renderSet(); toast(L.importOk);
   } catch (e) { toast(L.importBad); }
 };
@@ -815,6 +817,6 @@ async function boot() {
   applyTheme(); applyLang(); lockUp(); if (!SET.firstUse) { SET.firstUse = Date.now(); saveSet(); }
   await store.open(); await faceReady; if (!locked) render();   // لا تُقرأ البيانات قبل إدخال الرمز
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").then(pushCheck).catch(() => {});
 }
 addEventListener("load", boot);

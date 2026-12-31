@@ -6,4 +6,4 @@
 2. انسخ الرابط الذي ينتهي بـ `workers.dev`.
 3. في ZAR Shift: الإعدادات ← الربط المباشر ← الصق الرابط.
 
-Encrypted mailbox only: laptops encrypt to the phone's public key; the relay stores ciphertext and deletes it after 30 days.
+Encrypted mailbox only: laptops encrypt to the phone's public key; the relay stores ciphertext and deletes it after 30 days. When a laptop flags a difference it wakes the phone with an empty push message; the phone reads and decrypts the details itself.
