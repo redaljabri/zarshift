@@ -1,23 +1,23 @@
 "use strict";
 // ======================= البحث عن مستند وتسجيل الخطأ عليه =======================
 // الخطأ ملاحظة من نوع err في سجل الموظف، ومعها رقم المستند (doc) ونوع الخطأ (et) وليلة المستند (nd)
-const ERR = ["qty", "drv", "veh", "doc", "prod", "oth"];
+const ERR = ["qty", "drv", "veh", "doc", "prod", "stm", "oth"];
 async function docFind(q) {
   const out = [], z = (s) => s.replace(/^0+(?=\d)/, "");
-  for (const n of await all("nights")) for (const s of liveSheets(n)) for (const [d, t] of s.items) { const eq = z(d) === z(q); if (eq || (q.length >= 3 && d.includes(q))) out.push({ d, t, s, date: n.date, eq }); }
+  for (const n of await all("nights")) for (const s of liveSheets(n)) for (const [d, t, c] of s.items) { const eq = z(d) === z(q); if (eq || (q.length >= 3 && d.includes(q))) out.push({ d, t, c, s, date: n.date, eq }); }
   const ex = out.filter((x) => x.eq); return (ex.length ? ex : out).sort((a, b) => b.t - a.t);
 }
 async function docOpen(q, only) {
   const M = $("m-live"), emps = await all("emps"), hit = (await docFind(q)).filter((x) => !only || x.s.id === only), list = hit.slice(0, 15), errs = (await all("notes")).filter((n) => n.k === "err" && n.doc);
   const who = (s) => emps.find((e) => e.id === liveWhoOf(s, emps));
   M.innerHTML = `<div class="top"><h2>${L.dcTitle} <bdi>${esc(q)}</bdi></h2><button class="ib" data-x aria-label="${L.close}">${ic("x")}</button></div>` +
-    list.map((x, i) => { const e = who(x.s), er = errs.filter((n) => n.doc === x.d && (!e || n.emp === e.id)); return `<div class="dc"><b>${esc(e ? e.name : x.s.name || L.lvNoName)}</b><p>${hit[0].eq ? "" : `<bdi>${esc(x.d)}</bdi>${sepL()}`}${fmtD(x.date)}${sepL()}<bdi>${hm(x.t)}</bdi></p>${er.map((n) => `<p class="er">${esc(n.text)}</p>`).join("")}<button class="btn s sm" data-i="${i}">${ic("pen")}${L.dcErr}</button></div>`; }).join("") +
+    list.map((x, i) => { const e = who(x.s), er = errs.filter((n) => n.doc === x.d && (!e || n.emp === e.id)); return `<div class="dc"><b>${esc(e ? e.name : x.s.name || L.lvNoName)}</b><p>${hit[0].eq ? "" : `<bdi>${esc(x.d)}</bdi>${sepL()}`}${fmtD(x.date)}${sepL()}<bdi>${hm(x.t)}</bdi></p>${Array.isArray(x.c) && x.c.length ? x.c.map((c) => `<p class="er">${esc(ckText([c]))}</p>`).join("") + ckPicTag(x.d, x.c) : ""}${er.map((n) => `<p class="er">${esc(n.text)}</p>`).join("")}<button class="btn s sm" data-i="${i}">${ic("pen")}${L.dcErr}</button></div>`; }).join("") +
     (list.length ? hit.length > list.length ? `<p class="hint">${L.dcMore(hit.length - list.length)}</p>` : "" : `<p class="hint">${L.dcNone}</p><button class="btn s" data-i="-1">${ic("pen")}${L.dcErr}</button>`);
   M.onclick = (ev) => {
-    if (ev.target === M) return M.close(); const b = ev.target.closest("button"); if (!b) return; if (!("i" in b.dataset)) return M.close();
+    if (ev.target === M) return M.close(); const b = ev.target.closest("button"); if (!b) return; if (b.dataset.pic) return ckZoom(b); if (!("i" in b.dataset)) return M.close();
     const x = list[+b.dataset.i]; docErr({ q, only, d: x ? x.d : q, date: x ? x.date : nDate, e: x && who(x.s) }, emps);
   };
-  openD(M);
+  openD(M); ckPics(M);
 }
 function docErr(c, emps) {
   const M = $("m-live"), chips = (id, a) => `<div class="chips" id="${id}">${a.map(([v, t]) => `<button type="button" class="chip" data-v="${v}" aria-pressed="false">${esc(t)}</button>`).join("")}</div>`;

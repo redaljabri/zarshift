@@ -335,3 +335,5 @@ span.lv:empty{display:none}
 .sheetp .ft{border:1.5px solid #2f7de1;border-top:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding:8px 10px;font-weight:700;font-size:13px}
 .sheetp .ft span{font-weight:400;color:#1e3a8a}
 .key{display:flex;gap:16px;font-size:13.5px}.key span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:3px;margin-inline-end:6px;vertical-align:-2px}
+.ckp{display:block;width:100%;margin-top:10px;padding:0;background:#fff;border-radius:6px;overflow:hidden}.ckp[hidden]{display:none}.ckp img{display:block;width:100%}
+#bkPw{width:100%;font-size:18px;letter-spacing:.04em;margin-bottom:10px}

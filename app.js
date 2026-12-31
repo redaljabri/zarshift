@@ -26,7 +26,7 @@ const I18N = {
     p_night: "تقرير المناوبة الليلية", p_month: "التقرير الشهري للموظفين", p_emp: "التقرير الشهري للموظف", p_sup: "المشرف", p_sign: "توقيع المشرف", p_date: "التاريخ",
     p_status: "الحالة", p_day: "اليوم", p_made: "أُعِدّ في", p_page: "صفحة", p_summary: "الملخّص", p_details: "التفاصيل اليومية", p_none: "لا توجد سجلات في هذا الشهر",
     p_hours: "وقت المناوبة", p_count: "عدد الموظفين",
-    backup: "النسخ الاحتياطي", backupHint: "بياناتك محفوظة على هذا الجهاز وحده. احتفظ بنسخة في «الملفات» كي لا تفقدها إن تعطّل الهاتف.",
+    backup: "النسخ الاحتياطي", backupHint: "نسخة تحفظها بنفسك في «الملفات»، غير مشفرة. لا تُشاركها مع أحد.",
     export: "إنشاء نسخة", import: "استعادة نسخة", importOk: "تمت استعادة النسخة", importConfirm: "ستحلّ النسخة محلّ كل البيانات الحالية. هل تريد المتابعة؟", importBad: "تعذّرت قراءة الملف. اختر نسخة أنشأها ZAR Shift. بياناتك لم تتغيّر.",
     lastBk: (d) => `آخر نسخة: ${d}`, noBk: "لم تُنشأ أي نسخة بعد من هذا الإصدار.", nudgeBk: "مضى أكثر من أسبوع دون نسخة احتياطية.", nudgeGo: "إنشاء نسخة",
     saved: "تم الحفظ", saveErr: "تعذّر الحفظ. تحقّق من مساحة التخزين في الجهاز.", copied: "تم النسخ", enterPin: "أدخل رمز القفل", wrongPin: "الرمز غير صحيح، حاول مجددًا", erase: "مسح", face: "الفتح ببصمة الوجه أو الإصبع", on: "مفعّل", off: "متوقف", faceUse: "الفتح بالبصمة", faceOffer: "افتحه في المرة القادمة ببصمة الوجه", faceGo: "تفعيل", faceOn: "تم تفعيل الفتح بالبصمة", faceErr: "لم يكتمل تفعيل البصمة. رمز القفل ما زال يعمل.",
@@ -46,9 +46,14 @@ const I18N = {
     nbOpen: "الدفاتر المفتوحة الآن", nbDone: "الدفاتر المغلقة", nbNone: "لا يوجد دفتر مفتوح الآن. يظهر الدفتر هنا عندما يختار الموظف اسمه.", nbNonePast: "لا يوجد دفتر مفتوح في هذه المناوبة.", nbSince: (a) => `مفتوح منذ ${a}`, nbFromTo: (a, b) => `من ${a} إلى ${b}`, nbLast: (n, t) => `آخر مستند ${n} في ${t}`, nbTitle: (n) => `دفتر ${n}`, nbCount: (n) => `عدد المستندات: ${n}`,
     nbName: "الاسم", nbDate: "التاريخ", nbIn: "وقت الدخول", nbOut: "وقت الخروج", nbPage: "صفحة", nbBad: "فرق أو خطأ", nbDup: "رقم مكرر", nbTap: "اضغط على أي رقم لعرض وقته أو تسجيل خطأ عليه.",
     erTitle: "الأخطاء المسجلة", erNone: "لا توجد أخطاء مسجلة في هذه المناوبة.", erMonth: (n) => `هذا الشهر: ${n}`, erDel: "حُذف الخطأ",
+    ckPic: "تكبير صورة الورقة", ckStm: (n, w) => `عدد الأختام ${n} من 3. الناقص: ${w}`, ckStms: { L: "ختم المستلم", M: "ختم الطرف الثالث", R: "ختم المجهز" },
+    lvClr: "حذف المستندات من Cloudflare", lvClrQ: (n, z) => `المخزّن الآن: ${n} دفتر، ${z}. ستُحذف من Cloudflare وتبقى كلها في هذا الهاتف.`, lvClrB: "حذف", lvClrDone: "حُذفت من Cloudflare", lvClrNone: "لا توجد مستندات مخزّنة في Cloudflare",
+    bkT: "النسخ التلقائي", bkHint: "ينسخ التطبيق كل سجلاتك وصورك وحده، مشفرة بكلمة سر تختارها. إذا ضاع الهاتف تستعيدها على أي هاتف بكلمة السر.", bkOn: "تفعيل", bkRestore: "استعادة بكلمة السر", bkNow: "نسخ الآن", bkOff: "إيقاف النسخ التلقائي", bkOffQ: "لن تُنشأ نسخ جديدة. النسخ السابقة تبقى محفوظة.", bkOffB: "إيقاف",
+    next2: "متابعة", bkPw: "كلمة السر", bkPwHint: "اكتبها في مكان آمن غير هذا الهاتف. إذا فقدتها فلا يمكن لأحد فتح النسخة.", bkSug: "اقتراح كلمة سر", bkShort: "اختر 10 أحرف أو أكثر، ولا تكتفِ بالأرقام", bkWait: "جارٍ النسخ…", bkDone: "حُفظت النسخة", bkFail: "تعذّر النسخ. ستُعاد المحاولة تلقائيًا", bkNet: "تعذّر الاتصال. حاول مرة أخرى", bkLast: (d) => `آخر نسخة: ${d}`, bkNever: "لم تكتمل أي نسخة بعد",
+    bkHasQ: "توجد نسخ سابقة بهذه الكلمة. هل تريد إضافة نسخ هذا الهاتف إليها؟", bkHasEmpty: "توجد نسخ سابقة بهذه الكلمة. استعدها أولًا", bkNone: "لا توجد نسخة بهذه الكلمة. تأكد من كتابتها", bkPick: "اختر النسخة", bkLoad: "جارٍ الاستعادة…", bkSaved: "احفظ كلمة السر الآن",
     ckTitle: "فروق بانتظار مراجعتك", ckf: { d: "رقم المستند", l: "اللتر", b: "البرميل", k: "الكيلوغرام" }, ckDiff: (f, a, b) => `${f}: كُتب ${a} وفي الورقة ${b}`, ckPaper: (b) => `الورقة الممسوحة تعود إلى المستند ${b}`, ckNo: "ليس خطأ", ckNoDone: "أُزيل الفرق", ckNew: (d, n) => `فرق في المستند ${d}، ${n}`, ckNewN: (n) => `فروق جديدة: ${n}`, ckMore: (n) => `فروق أخرى: ${n}`, ckCount: (a, b) => `دُقّق مع الورقة ${a} من ${b}`,
     dcFind: "البحث عن مستند", dcPh: "رقم المستند", dcTitle: "المستند", dcErr: "تسجيل خطأ", dcNone: "لم يصل هذا الرقم من أي لابتوب. يمكنك تسجيل الخطأ على موظف تختاره.", dcMore: (n) => `نتائج أخرى: ${n}. اكتب الرقم كاملًا.`,
-    dcType: "نوع الخطأ", dcNote: "تفاصيل (اختياري)", dcPickEmp: "اختر الموظف", dcPickType: "اختر نوع الخطأ", dcDoc: (n) => `المستند ${n}`, dcSaved: (n) => `سُجّل الخطأ في سجل ${n}`, errs: { qty: "الكمية أو الوزن", drv: "السائق", veh: "رقم المركبة", doc: "رقم المستند", prod: "المنتوج أو الوجهة", oth: "خطأ آخر" },
+    dcType: "نوع الخطأ", dcNote: "تفاصيل (اختياري)", dcPickEmp: "اختر الموظف", dcPickType: "اختر نوع الخطأ", dcDoc: (n) => `المستند ${n}`, dcSaved: (n) => `سُجّل الخطأ في سجل ${n}`, errs: { qty: "الكمية أو الوزن", drv: "السائق", veh: "رقم المركبة", doc: "رقم المستند", prod: "المنتوج أو الوجهة", stm: "ختم ناقص", oth: "خطأ آخر" },
     col_err: "الأخطاء", col_rate: "نسبة الخطأ %", errBy: "أسباب الأخطاء",
     rank: "ترتيب الموظفين", rankSum: (t, a) => `المجموع ${t}، المعدل ${a}`, rankLow: "الأقل", rankGap: (n) => `أقل من الأول بـ ${n}`,
     lvTitle: "فحص المستندات", lvBox: "المستندات المباشرة", lvOn: "متصل", lvOff: "لا يوجد اتصال", lvWait: "جارٍ الاتصال…", lvEmpty: "لم يصل أي مستند بعد في هذه المناوبة.", lvDocs: "مستند", lvMiss: "أرقام ناقصة", lvDup: "أرقام مكررة", lvFar: "أرقام بعيدة عن التسلسل",
@@ -82,7 +87,7 @@ const I18N = {
     p_night: "Night shift report", p_month: "Monthly staff report", p_emp: "Employee monthly report", p_sup: "Supervisor", p_sign: "Supervisor signature", p_date: "Date",
     p_status: "Status", p_day: "Day", p_made: "Generated", p_page: "Page", p_summary: "Summary", p_details: "Daily details", p_none: "No records this month",
     p_hours: "Shift hours", p_count: "Staff",
-    backup: "Backup", backupHint: "Your data lives on this device only. Keep a copy in Files so you don’t lose it if the phone fails.",
+    backup: "Backup", backupHint: "A copy you save to Files yourself. It isn’t encrypted, so don’t share it.",
     export: "Create backup", import: "Restore backup", importOk: "Backup restored", importConfirm: "The backup will replace all current data. Continue?", importBad: "That file can’t be read. Choose a backup made by ZAR Shift. Your data hasn’t changed.",
     lastBk: (d) => `Last backup: ${d}`, noBk: "No backup made yet from this version.", nudgeBk: "It has been over a week since your last backup.", nudgeGo: "Create backup",
     saved: "Saved", saveErr: "Couldn’t save. Check the device’s free storage.", copied: "Copied", enterPin: "Enter PIN", wrongPin: "Wrong PIN, try again", erase: "Erase", face: "Unlock with Face ID or fingerprint", on: "On", off: "Off", faceUse: "Unlock with biometrics", faceOffer: "Use Face ID to open it next time", faceGo: "Turn on", faceOn: "Biometric unlock is on", faceErr: "Biometric setup didn’t finish. Your PIN still works.",
@@ -102,9 +107,14 @@ const I18N = {
     nbOpen: "Open notebooks", nbDone: "Closed notebooks", nbNone: "No notebook is open. One appears here when an employee picks their name.", nbNonePast: "No notebook is open in this shift.", nbSince: (a) => `Open since ${a}`, nbFromTo: (a, b) => `${a} to ${b}`, nbLast: (n, t) => `Last document ${n} at ${t}`, nbTitle: (n) => `${n}’s notebook`, nbCount: (n) => `Documents: ${n}`,
     nbName: "Name", nbDate: "Date", nbIn: "Time in", nbOut: "Time out", nbPage: "Page", nbBad: "Difference or mistake", nbDup: "Duplicate number", nbTap: "Tap a number to see its time or log a mistake.",
     erTitle: "Logged mistakes", erNone: "No mistakes logged in this shift.", erMonth: (n) => `This month: ${n}`, erDel: "Mistake deleted",
+    ckPic: "Enlarge the paper", ckStm: (n, w) => `${n} of 3 stamps. Missing: ${w}`, ckStms: { L: "receiver’s stamp", M: "third-party stamp", R: "consignor’s stamp" },
+    lvClr: "Delete documents from Cloudflare", lvClrQ: (n, z) => `Stored now: ${n} notebooks, ${z}. They will be deleted from Cloudflare and stay on this phone.`, lvClrB: "Delete", lvClrDone: "Deleted from Cloudflare", lvClrNone: "No documents are stored on Cloudflare",
+    bkT: "Automatic backup", bkHint: "The app backs up all your records and photos by itself, encrypted with a password you choose. If you lose this phone, restore them on any phone with the password.", bkOn: "Turn on", bkRestore: "Restore with password", bkNow: "Back up now", bkOff: "Turn off automatic backup", bkOffQ: "No new backups will be made. Existing backups stay.", bkOffB: "Turn off",
+    next2: "Continue", bkPw: "Password", bkPwHint: "Write it down somewhere other than this phone. Without it nobody can open the backup.", bkSug: "Suggest a password", bkShort: "Use 10 or more characters, not only digits", bkWait: "Backing up…", bkDone: "Backup saved", bkFail: "Couldn’t back up. It will retry by itself", bkNet: "Couldn’t connect. Try again", bkLast: (d) => `Last backup: ${d}`, bkNever: "No backup finished yet",
+    bkHasQ: "Backups already exist under this password. Add this phone’s backups to them?", bkHasEmpty: "Backups already exist under this password. Restore them first", bkNone: "No backup under this password. Check the spelling", bkPick: "Choose a backup", bkLoad: "Restoring…", bkSaved: "Write the password down now",
     ckTitle: "Differences to review", ckf: { d: "Document number", l: "Litres", b: "Barrels", k: "Kilograms" }, ckDiff: (f, a, b) => `${f}: typed ${a}, paper says ${b}`, ckPaper: (b) => `The scanned paper belongs to document ${b}`, ckNo: "Not a mistake", ckNoDone: "Difference dismissed", ckNew: (d, n) => `Difference in document ${d}, ${n}`, ckNewN: (n) => `${n} new differences`, ckMore: (n) => `${n} more`, ckCount: (a, b) => `${a} of ${b} checked against the paper`,
     dcFind: "Find a document", dcPh: "Document number", dcTitle: "Document", dcErr: "Log a mistake", dcNone: "No laptop sent this number. You can still log the mistake against an employee you choose.", dcMore: (n) => `${n} more results. Type the full number.`,
-    dcType: "Type of mistake", dcNote: "Details (optional)", dcPickEmp: "Choose the employee", dcPickType: "Choose the type of mistake", dcDoc: (n) => `Document ${n}`, dcSaved: (n) => `Mistake logged for ${n}`, errs: { qty: "Quantity or weight", drv: "Driver", veh: "Vehicle number", doc: "Document number", prod: "Product or destination", oth: "Other mistake" },
+    dcType: "Type of mistake", dcNote: "Details (optional)", dcPickEmp: "Choose the employee", dcPickType: "Choose the type of mistake", dcDoc: (n) => `Document ${n}`, dcSaved: (n) => `Mistake logged for ${n}`, errs: { qty: "Quantity or weight", drv: "Driver", veh: "Vehicle number", doc: "Document number", prod: "Product or destination", stm: "Missing stamp", oth: "Other mistake" },
     col_err: "Mistakes", col_rate: "Mistake rate %", errBy: "Causes of mistakes",
     rank: "Staff ranking", rankSum: (t, a) => `Total ${t}, average ${a}`, rankLow: "Lowest", rankGap: (n) => `${n} behind first`,
     lvTitle: "Document check", lvBox: "Live documents", lvOn: "Connected", lvOff: "No connection", lvWait: "Connecting…", lvEmpty: "No documents received yet this shift.", lvDocs: "Documents", lvMiss: "Missing numbers", lvDup: "Duplicate numbers", lvFar: "Numbers far from the sequence",
@@ -708,7 +718,7 @@ $("rPdf").onclick = () => pdfRun(() => monthPages(rMonth), `${L.p_month} ${rMont
 // كل تغيير يُحفظ فورًا
 function renderSet() {
   applyLang(); const [a, b] = hoursOf(); $("sFrom").value = a; $("sTo").value = b; $("sCycle").value = SET.cycle; $("sLen").value = SET.len; $("sSup").value = SET.sup || ""; $("sSite").value = SET.site || "";
-  drawLiveSet(); $("faceRow").hidden = !faceOk; press("faceSeg", SET.faceId ? "on" : "off");
+  drawLiveSet(); bkDraw(); $("faceRow").hidden = !faceOk; press("faceSeg", SET.faceId ? "on" : "off");
   $("lastBk").textContent = SET.lastBackup ? L.lastBk(new Date(SET.lastBackup).toLocaleDateString(loc(), { day: "numeric", month: "long", year: "numeric" })) : L.noBk;
 }
 $("langSeg").onclick = (ev) => { const b = ev.target.closest("button"); if (b) { SET.lang = b.dataset.v; saveSet(); renderSet(); } };
@@ -721,7 +731,7 @@ $("sSite").oninput = () => { SET.site = $("sSite").value.trim(); saveSet(); };
 
 const b64 = (blob) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
 async function exportAll() {
-  const { pinHash, pin, faceId, ...set } = SET, blobs = await all("blobs");      // رمز القفل لا يخرج مع النسخة
+  const { pinHash, pin, faceId, bk, ...set } = SET, blobs = await all("blobs");      // رمز القفل لا يخرج مع النسخة
   const data = { app: "zarshift", v: 1, at: Date.now(), set, emps: await all("emps"), nights: await all("nights"), notes: await all("notes"),
     blobs: await Promise.all(blobs.map(async (b) => ({ id: b.id, d: await b64(b.blob) }))) };
   if (await giveFile(new File([JSON.stringify(data)], `zarshift-backup-${ymd(new Date())}.json`, { type: "application/json" }))) { SET.lastBackup = Date.now(); saveSet(); render(); }
@@ -734,11 +744,14 @@ $("impFile").onchange = async (ev) => {
     const d = JSON.parse(await f.text()); if (d.app !== "zarshift" || !STORES.every((s) => Array.isArray(d[s]))) throw 0;
     const blobs = await Promise.all(d.blobs.map(async (b) => { if (!/^data:image\//.test(b.d)) throw 0; return { id: b.id, blob: await (await fetch(b.d)).blob() }; }));
     if (!await ask(L.importConfirm, L.import)) return;
-    await store.replace({ emps: d.emps, nights: d.nights, notes: d.notes, blobs });
-    const { pinHash, pin, faceId, ...set } = d.set || {}; Object.assign(SET, set); if (!I18N[SET.lang]) SET.lang = "ar"; if (SET.link) { SET.link.seq = 0; delete SET.link.vap; delete SET.link.ep; } saveSet();   // تُجلب المستندات المباشرة من جديد
-    urls = {}; night = null; applyTheme(); renderSet(); toast(L.importOk);
+    await applyData(d, blobs);
   } catch (e) { toast(L.importBad); }
 };
+async function applyData(d, blobs) {
+    await store.replace({ emps: d.emps, nights: d.nights, notes: d.notes, blobs });
+    const { pinHash, pin, faceId, bk, ...set } = d.set || {}; Object.assign(SET, set); if (!I18N[SET.lang]) SET.lang = "ar"; if (SET.link) { SET.link.seq = 0; delete SET.link.vap; delete SET.link.ep; } saveSet();   // تُجلب المستندات المباشرة من جديد
+    urls = {}; night = null; applyTheme(); renderSet(); toast(L.importOk);
+}
 
 // ======================= القفل والتشغيل =======================
 // رمز القفل محفوظ كبصمة SHA-256، لا كرقم صريح

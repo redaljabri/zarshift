@@ -1,7 +1,7 @@
 // يعمل والتطبيق مغلق: يصل إشعار فارغ، فيقرأ الدفاتر الجديدة من الوسيط ويفكها هنا ويعرض الفرق
 const P_TXT = {
-  ar: { f: { d: "رقم المستند", l: "اللتر", b: "البرميل", k: "الكيلوغرام" }, t: (d) => `فرق في المستند ${d}`, n: (n) => `فروق جديدة: ${n}`, x: (f, a, b) => `${f}: كُتب ${a} وفي الورقة ${b}`, p: (b) => `الورقة الممسوحة تعود إلى المستند ${b}`, s: "، ", any: "يوجد فرق بانتظار مراجعتك", on: "الإشعارات تعمل. سيصلك كل فرق والتطبيق مغلق" },
-  en: { f: { d: "Document number", l: "Litres", b: "Barrels", k: "Kilograms" }, t: (d) => `Difference in document ${d}`, n: (n) => `${n} new differences`, x: (f, a, b) => `${f}: typed ${a}, paper says ${b}`, p: (b) => `The scanned paper belongs to document ${b}`, s: ", ", any: "A difference is waiting for your review", on: "Notifications work. Differences will reach you with the app closed" },
+  ar: { f: { d: "رقم المستند", l: "اللتر", b: "البرميل", k: "الكيلوغرام" }, t: (d) => `فرق في المستند ${d}`, n: (n) => `فروق جديدة: ${n}`, x: (f, a, b) => `${f}: كُتب ${a} وفي الورقة ${b}`, p: (b) => `الورقة الممسوحة تعود إلى المستند ${b}`, m: (n) => `عدد الأختام ${n} من 3`, s: "، ", any: "يوجد فرق بانتظار مراجعتك", on: "الإشعارات تعمل. سيصلك كل فرق والتطبيق مغلق" },
+  en: { f: { d: "Document number", l: "Litres", b: "Barrels", k: "Kilograms" }, t: (d) => `Difference in document ${d}`, n: (n) => `${n} new differences`, x: (f, a, b) => `${f}: typed ${a}, paper says ${b}`, p: (b) => `The scanned paper belongs to document ${b}`, m: (n) => `${n} of 3 stamps`, s: ", ", any: "A difference is waiting for your review", on: "Notifications work. Differences will reach you with the app closed" },
 };
 const pDb = () => new Promise((ok, no) => { const r = indexedDB.open("zarshift-push", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 const pKv = async (v) => { const d = await pDb(); const r = await new Promise((ok, no) => { const t = d.transaction("kv", v ? "readwrite" : "readonly"), q = v ? t.objectStore("kv").put(v, "s") : t.objectStore("kv").get("s"); t.oncomplete = () => ok(q.result); t.onerror = () => no(t.error); }); d.close(); return r; };
@@ -31,7 +31,7 @@ async function pRun() {
     s = await pKv(); if (s && s.lang === "en") T = P_TXT.en; body = T.any;
     if (s && s.test) { body = T.on; delete s.test; await pKv(s); }
     else if (s) {
-      const a = await pFresh(s), line = (x) => x.c.map(([f, y, z]) => f === "p" ? T.p(z) : T.x(T.f[f] || "", y, z)).join(T.s); await pKv(s);
+      const a = await pFresh(s), line = (x) => x.c.map(([f, y, z]) => f === "p" ? T.p(z) : f === "s" ? T.m(z) : T.x(T.f[f] || "", y, z)).join(T.s); await pKv(s);
       if (a.length === 1) { title = T.t(a[0].n); body = [a[0].who, line(a[0])].filter(Boolean).join("\n"); tag = "zs" + a[0].n; }
       else if (a.length) { title = T.n(a.length); body = a.slice(0, 4).map((x) => [x.n, x.who].filter(Boolean).join(T.s)).join("\n"); tag = "zs" + a[0].n; }
     }

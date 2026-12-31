@@ -7,12 +7,15 @@ const RELAY = "https://zarshift-live.aliredafui.workers.dev";   // يظهر جا
 const EC = { name: "ECDH", namedCurve: "P-256" };
 let liveState = "", liveBusy = false, liveKey = null;
 
-async function liveOpen(body) {
+async function liveUnseal(body) {
   const [pk, iv, ct] = body.split(".").map(ub64), K = SET.link;
   if (!liveKey || liveKey.id !== K.room) liveKey = { id: K.room, k: await crypto.subtle.importKey("jwk", K.prv, EC, false, ["deriveBits"]) };
   const bits = await crypto.subtle.deriveBits({ name: "ECDH", public: await crypto.subtle.importKey("raw", pk, EC, false, []) }, liveKey.k, 256);
   const key = await crypto.subtle.importKey("raw", await crypto.subtle.digest("SHA-256", bits), "AES-GCM", false, ["decrypt"]);
-  const d = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct)));
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct)));
+}
+async function liveOpen(body) {
+  const d = await liveUnseal(body);
   if (typeof d.id !== "string" || !Array.isArray(d.items)) throw 0;
   return { id: d.id, start: +d.start || 0, in: +d.in || 0, out: +d.out || 0, name: String(d.name || "").slice(0, 60), emp: typeof d.emp === "string" ? d.emp.slice(0, 40) : "", items: d.items.filter((x) => Array.isArray(x) && x[0] && +x[1]).map(([n, t, c]) => { const r = ckRes(c); return r ? [latin(n).slice(0, 24), +t, r] : [latin(n).slice(0, 24), +t]; }) };
 }
@@ -164,15 +167,29 @@ function liveOfEmp(id, emps) {
   return `<details class="docs"><summary>${mine.some(liveIsOpen) ? L.lvEmpOpen(c, B(a)) : L.lvEmp(c, B(a), B(b))}</summary><div class="nums">${it.map(([n, t]) => `<bdi>${esc(n)}<small>${hm(t)}</small></bdi>`).join("")}</div></details>`;
 }
 
+// يحذف من الوسيط ما وصل إلى هذا الهاتف فقط. قصاصات الفروق التي لم تُراجع تبقى
+async function liveClear() {
+  const K = SET.link, call = async (m, q = "") => { const r = await fetch(`${K.url}/docs${q}`, { method: m, headers: { Authorization: "Bearer " + K.tok }, cache: "no-store", signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error("net"); return r.json(); };
+  toast(L.lvWait);
+  try {
+    await liveSync(); if (liveState !== "ok" || liveBusy) throw new Error("net");
+    const u = await call("GET"); if (!u.sheets && !u.pics) return toast(L.lvClrNone);
+    if (!await ask(L.lvClrQ(num(u.sheets), u.bytes < 1e6 ? Math.ceil(u.bytes / 1000) + " KB" : (u.bytes / 1e6).toFixed(1) + " MB"), L.lvClrB)) return;
+    const keep = await Promise.all((await ckOpen()).slice(0, 60).map((x) => ckPicId(K, x.d + "|" + JSON.stringify(x.c))));
+    await call("DELETE", `?upto=${K.seq}&keep=${keep.join(",")}`); toast(L.lvClrDone);
+  } catch (e) { toast(L.lvBad); }
+}
+
 // ----- الإعدادات
 function drawLiveSet() {
-  const K = SET.link; $("lvSet").innerHTML = K ? `<p class="opt"><span>${liveState === "net" ? L.lvOff : L.lvOn}</span><i class="lv ${liveState || "wait"}"></i></p><button class="opt go" data-a="push"><span>${L.puT}</span><b>${K.ep ? L.puOn : L.puOff}</b></button><button class="opt go" data-a="code"><span>${L.lvCode}</span>${ic("share")}</button><button class="opt go" data-a="off"><span>${L.lvUnlink}</span></button>`
+  const K = SET.link; $("lvSet").innerHTML = K ? `<p class="opt"><span>${liveState === "net" ? L.lvOff : L.lvOn}</span><i class="lv ${liveState || "wait"}"></i></p><button class="opt go" data-a="push"><span>${L.puT}</span><b>${K.ep ? L.puOn : L.puOff}</b></button><button class="opt go" data-a="code"><span>${L.lvCode}</span>${ic("share")}</button><button class="opt go" data-a="clr"><span>${L.lvClr}</span></button><button class="opt go" data-a="off"><span>${L.lvUnlink}</span></button>`
     : `<label class="opt col1"><span>${L.lvUrl}</span><input id="lvUrl" dir="ltr" inputmode="url" autocapitalize="off" autocomplete="off" value="${RELAY}"></label><button class="opt go" data-a="on"><span>${L.lvLink}</span></button>`;
   $("lvHint").textContent = K ? K.old ? L.lvOld : L.lvHintOn : L.lvHint;
 }
 $("lvSet").onclick = async (ev) => {
   const a = ev.target.closest("[data-a]")?.dataset.a; if (!a) return;
   if (a === "push") { if (!SET.link.ep) pushOn(); else if (await ask(L.puOffQ, L.puOffB)) { await pushOff(SET.link); drawLiveSet(); } }
+  else if (a === "clr") liveClear();
   else if (a === "code") share(liveCode(), "ZAR Shift");
   else if (a === "off") { if (await ask(L.lvUnlinkQ, L.lvUnlink)) { if (SET.link.vap) pushOff(SET.link); delete SET.link; liveState = ""; saveSet(); drawLiveSet(); } }
   else { const v = $("lvUrl").value; if (!v.trim()) return $("lvUrl").focus(); toast(L.lvWait); try { await liveConnect(v); drawLiveSet(); toast(L.lvDone); liveSync(); } catch (e) { toast(L.lvBad); } }
