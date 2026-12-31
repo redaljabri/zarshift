@@ -297,10 +297,12 @@ span.lv:empty{display:none}
 /* ترتيب الموظفين */
 .rank{list-style:none;background:var(--sur);border-radius:16px;overflow:hidden}
 .rank li{border-bottom:1px solid var(--line)}.rank li:last-child{border:0}
-.rank button{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;text-align:start}
+.rank button,.rank li>div{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;text-align:start}
 .rank i{font-style:normal;font-weight:600;color:var(--mut);width:20px;text-align:center;flex:none}
 .rank strong{font-size:24px;font-weight:700;min-width:44px;text-align:end}
 .rank .bar{display:block;height:8px;border-radius:4px;background:var(--sur2);margin-top:6px;overflow:hidden}
 .rank u{display:block;height:100%;border-radius:4px;background:var(--bar)}
 .rank small{margin-top:4px}.rank small:empty{display:none}
 .rank .low strong,.rank .low small{color:var(--l)}.rank .low u{background:var(--l)}
+.dc{padding:12px 0;border-bottom:1px solid var(--line)}.dc p{color:var(--mut);font-size:14px}.dc p.er{color:var(--a)}.dc .btn{margin-top:8px}
+#dcForm input{flex:1}#dcForm input:placeholder-shown{direction:inherit;text-align:start}

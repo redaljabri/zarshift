@@ -49,6 +49,7 @@
     </div>
     <div class="col">
       <section id="rankBox" hidden><div class="hd"><h2 data-t="rank"></h2><small id="rankSum"></small></div><ol class="rank" id="rank"></ol></section>
+      <section id="dcBox"><div class="hd"><h2><label for="dcNo" data-t="dcFind"></label></h2></div><form class="evform" id="dcForm"><input id="dcNo" inputmode="numeric" dir="ltr" autocomplete="off" data-ph="dcPh"><button class="ib solid" id="dcGo" data-tl="dcFind"></button></form></section>
       <section id="liveBox" hidden><div class="hd"><h2 data-t="lvBox"></h2><span class="lv" id="lvState" role="status"></span></div><div data-b></div></section>
       <section id="covBox"><div class="hd"><h2 data-t="coverage"></h2></div><div class="cov" id="cov"></div></section>
       <section id="totBox"><div class="hd"><h2 data-t="output"></h2></div><div class="figs" id="figs"></div></section>
@@ -107,7 +108,7 @@
   <p class="hint" data-t="backupHint"></p>
   <p class="hint" id="lastBk"></p>
   <div class="acts"><button class="btn" id="sExport" data-t="export" data-i="down"></button><button class="btn s" id="sImport" data-t="import" data-i="up"></button></div>
-  <p class="ver">ZAR Shift 23</p>
+  <p class="ver">ZAR Shift 24</p>
 </div></main>
 
 <nav class="tabs" id="tabs">
@@ -144,5 +145,6 @@
 <input type="file" id="galFile" accept="image/*" hidden>
 <script src="app.js"></script>
 <script src="live.js"></script>
+<script src="docs.js"></script>
 </body>
 </html>

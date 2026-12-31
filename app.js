@@ -41,6 +41,9 @@ const I18N = {
     coverage: "توزيع المواقع", nobody: "لا أحد", output: "إنجاز الليلة", events: "أحداث المناوبة", evPh: "ماذا حدث؟ مثل: توقف الميزان", evAdd: "إضافة الحدث", evTime: "وقت الحدث", evEmpty: "دوّن الأعطال والزيارات بوقتها لتظهر في التقرير.",
     next: "الموظف التالي", done: "تم", viewP: "عرض الورقة", replaceP: "استبدال", more: "زيادة", less: "إنقاص",
     rate: "نسبة الحضور", perNight: "الإنجاز كل ليلة", chartHint: "المس عمودًا لترى تفاصيل ليلته.", total: "المجموع", nightsN: "ليالٍ مسجّلة", moreW: "المزيد",
+    dcFind: "البحث عن مستند", dcPh: "رقم المستند", dcTitle: "المستند", dcErr: "تسجيل خطأ", dcNone: "لم يصل هذا الرقم من أي لابتوب. يمكنك تسجيل الخطأ على موظف تختاره.", dcMore: (n) => `نتائج أخرى: ${n}. اكتب الرقم كاملًا.`,
+    dcType: "نوع الخطأ", dcNote: "تفاصيل (اختياري)", dcPickEmp: "اختر الموظف", dcPickType: "اختر نوع الخطأ", dcDoc: (n) => `المستند ${n}`, dcSaved: (n) => `سُجّل الخطأ في سجل ${n}`, errs: { qty: "الكمية أو الوزن", drv: "السائق", veh: "رقم المركبة", doc: "رقم المستند", prod: "المنتوج أو الوجهة", oth: "خطأ آخر" },
+    col_err: "الأخطاء", col_rate: "نسبة الخطأ %", errBy: "أسباب الأخطاء",
     rank: "ترتيب الموظفين", rankSum: (t, a) => `المجموع ${t}، المعدل ${a}`, rankLow: "الأقل", rankGap: (n) => `أقل من الأول بـ ${n}`,
     lvTitle: "فحص المستندات", lvBox: "المستندات المباشرة", lvOn: "متصل", lvOff: "لا يوجد اتصال", lvWait: "جارٍ الاتصال…", lvEmpty: "لم يصل أي مستند بعد في هذه المناوبة.", lvDocs: "مستند", lvMiss: "أرقام ناقصة", lvDup: "أرقام مكررة", lvFar: "أرقام بعيدة عن التسلسل",
     lvLast: (n, who, t) => `آخر مستند ${n}، ${who}، ${t}`, lvNoName: "بلا اسم بعد", lvWho: (n) => `من هو «${n}»؟`, lvPick: "اختيار الموظف", lvMore: "عرض الأرقام", lvShare: "مشاركة القائمة",
@@ -88,6 +91,9 @@ const I18N = {
     coverage: "Post coverage", nobody: "No one", output: "Tonight’s output", events: "Shift events", evPh: "What happened? e.g. scale stopped", evAdd: "Add event", evTime: "Event time", evEmpty: "Log faults and visits with their time so they appear in the report.",
     next: "Next employee", done: "Done", viewP: "View sheet", replaceP: "Replace", more: "Increase", less: "Decrease",
     rate: "Attendance rate", perNight: "Output per night", chartHint: "Tap a bar to see that night.", total: "Total", nightsN: "Nights recorded", moreW: "More",
+    dcFind: "Find a document", dcPh: "Document number", dcTitle: "Document", dcErr: "Log a mistake", dcNone: "No laptop sent this number. You can still log the mistake against an employee you choose.", dcMore: (n) => `${n} more results. Type the full number.`,
+    dcType: "Type of mistake", dcNote: "Details (optional)", dcPickEmp: "Choose the employee", dcPickType: "Choose the type of mistake", dcDoc: (n) => `Document ${n}`, dcSaved: (n) => `Mistake logged for ${n}`, errs: { qty: "Quantity or weight", drv: "Driver", veh: "Vehicle number", doc: "Document number", prod: "Product or destination", oth: "Other mistake" },
+    col_err: "Mistakes", col_rate: "Mistake rate %", errBy: "Causes of mistakes",
     rank: "Staff ranking", rankSum: (t, a) => `Total ${t}, average ${a}`, rankLow: "Lowest", rankGap: (n) => `${n} behind first`,
     lvTitle: "Document check", lvBox: "Live documents", lvOn: "Connected", lvOff: "No connection", lvWait: "Connecting…", lvEmpty: "No documents received yet this shift.", lvDocs: "Documents", lvMiss: "Missing numbers", lvDup: "Duplicate numbers", lvFar: "Numbers far from the sequence",
     lvLast: (n, who, t) => `Last document ${n}, ${who}, ${t}`, lvNoName: "No name yet", lvWho: (n) => `Who is “${n}”?`, lvPick: "Choose employee", lvMore: "View numbers", lvShare: "Share list",
@@ -110,6 +116,7 @@ const IC = {
   bars: "M5 20v-7M12 20V4M19 20v-11", gear: "M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM8 14.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z",
   p: "M5 12.5l4.5 4.5L19 7.5", l: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4.5l3 2", v: "M5 6h14v14H5zM5 10.5h14M9 3.5V7M15 3.5V7", k: "M12 5v14M5 12h14", a: "M6.5 6.5l11 11M17.5 6.5l-11 11",
   plus: "M12 5v14M5 12h14", minus: "M5 12h14", x: "M6 6l12 12M18 6L6 18", file: "M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6", share: "M12 15V4M8 7.5L12 3.5l4 4M5 13v7h14v-7", table: "M4 5h16v14H4zM4 10h16M10 5v14",
+  find: "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5L20 20",
   down: "M12 4v11M8 11.5l4 4 4-4M5 20h14", up: "M12 16V5M8 8.5l4-4 4 4M5 20h14", pen: "M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19zM14 6.5l3.5 3.5", cam: "M4 8h4l1.5-3h5L16 8h4v11H4zM12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6z", image: "M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 9h.01",
   phone: "M6 3h3l1.5 5-2 1.5a12 12 0 0 0 6 6l1.5-2 5 1.5v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z", bin: "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13", R: "M9 5l7 7-7 7", L: "M15 5l-7 7 7 7", back: "M4 12h16M10 6l-6 6 6 6", backR: "M20 12H4M14 6l6 6-6 6", face: "M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5M9 9v1.2M15 9v1.2M12 9v3.8h-.8M9 15.5c1.8 1.4 4.2 1.4 6 0", bksp: "M9 6h11v12H9l-6-6zM12.5 10l4 4M16.5 10l-4 4",
 };
@@ -137,7 +144,7 @@ function applyLang() {
   // الأسهم مرسومة كي لا يقلبها اتجاه النص: السابق نحو بداية السطر، والتالي نحو نهايته
   ["nPrev", "rPrev"].forEach((i) => ($(i).innerHTML = ic(isAr() ? "R" : "L"))); ["nNext", "rNext"].forEach((i) => ($(i).innerHTML = ic(isAr() ? "L" : "R")));
   document.querySelectorAll("[data-chev]").forEach((e) => (e.innerHTML = ic(isAr() ? "L" : "R")));
-  $("evAdd").innerHTML = ic("plus"); $("pvClose").innerHTML = ic("x");
+  $("evAdd").innerHTML = ic("plus"); $("dcGo").innerHTML = ic("find"); $("pvClose").innerHTML = ic("x");
   press("langSeg", SET.lang); press("themeSeg", SET.theme);
 }
 const press = (id, v) => $(id).querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === v));
@@ -465,17 +472,18 @@ async function editEmp(id) {
 // ======================= التقارير =======================
 let rMonth = ymd(new Date()).slice(0, 7), rKey = "vou", rSort = "name";
 async function monthData() {
-  const emps = (await all("emps")).sort(byName), nights = (await all("nights")).filter((n) => n.date.startsWith(rMonth));
-  return emps.map((e) => { const c = { p: 0, l: 0, v: 0, k: 0, a: 0, vou: 0, aud: 0, wgt: 0 };
+  const emps = (await all("emps")).sort(byName), nights = (await all("nights")).filter((n) => n.date.startsWith(rMonth)), er = await errsOf(rMonth);
+  return emps.map((e) => { const c = { p: 0, l: 0, v: 0, k: 0, a: 0, vou: 0, aud: 0, wgt: 0, err: er.filter((n) => n.emp === e.id).length };
     nights.forEach((n) => { const r = n.e[e.id]; if (r && r.st) { c[r.st]++; WK.forEach((k) => (c[k] += +r[k] || 0)); } });
     return { e, c }; }).filter((x) => x.e.active !== false || Object.values(x.c).some(Boolean));
 }
 const monthName = () => { const [y, m] = rMonth.split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString(loc(), { month: "long", year: "numeric" }); };
-const COLS = { p: (c) => c.p + c.l, l: (c) => c.l, a: (c) => c.a, v: (c) => c.v + c.k, vou: (c) => c.vou, aud: (c) => c.aud, wgt: (c) => c.wgt }, colName = (k) => WK.includes(k) ? L["w_" + k] : L["col_" + k];
+const COLS = { vou: (c) => c.vou, err: (c) => c.err, rate: (c) => c.vou ? Math.round(c.err / c.vou * 1000) / 10 : 0, p: (c) => c.p + c.l, l: (c) => c.l, a: (c) => c.a, v: (c) => c.v + c.k, aud: (c) => c.aud, wgt: (c) => c.wgt }, colName = (k) => WK.includes(k) ? L["w_" + k] : L["col_" + k];
 async function renderRep() {
   $("rTitle").textContent = monthName();
   const rows = await monthData(), t = {}; ["p", "l", "v", "k", "a", ...WK].forEach((k) => (t[k] = rows.reduce((s, x) => s + x.c[k], 0)));
   const rec = t.p + t.l + t.v + t.k + t.a, B = $("rBody"); $("rActs").hidden = !rec;
+  const ets = errTypes(await errsOf(rMonth)), etMax = ets.length ? ets[0][1] : 0;
   if (!rec) { B.innerHTML = `<div class="empty">${L.noData}</div>`; return; }
   const [y, m] = rMonth.split("-").map(Number), len = new Date(y, m, 0).getDate(), ids = new Set(rows.map((x) => x.e.id)), D = Array.from({ length: len }, () => null);
   (await all("nights")).filter((n) => n.date.startsWith(rMonth)).forEach((n) => { const rs = Object.entries(n.e).filter(([i, r]) => ids.has(i) && r.st).map(([, r]) => r); if (rs.length) D[+n.date.slice(8) - 1] = { vou: 0, aud: 0, wgt: 0, on: rs.filter(works).length, ...Object.fromEntries(WK.map((k) => [k, rs.reduce((s, r) => s + (+r[k] || 0), 0)])) }; });
@@ -488,7 +496,8 @@ async function renderRep() {
     <div class="xax" aria-hidden="true">${D.map((_, i) => `<span>${i === 0 || (i + 1) % 5 === 0 ? i + 1 : ""}</span>`).join("")}</div>
     <div class="hd"><h2>${L.employees}</h2></div>
     <div class="tbl"><table><thead><tr><th scope="col" ${rSort === "name" ? 'aria-sort="ascending"' : ""}><button data-s="name">${L.emp}</button></th>${Object.keys(COLS).map((k) => `<th scope="col" ${rSort === k ? 'aria-sort="descending"' : ""}><button data-s="${k}">${colName(k)}</button></th>`).join("")}</tr></thead>
-    <tbody>${sorted.map(({ e, c }) => `<tr><td><button data-open="${e.id}">${esc(e.name)}</button></td>${Object.entries(COLS).map(([k, fn]) => `<td>${num(fn(c))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    <tbody>${sorted.map(({ e, c }) => `<tr><td><button data-open="${e.id}">${esc(e.name)}</button></td>${Object.entries(COLS).map(([k, fn]) => `<td>${num(fn(c))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    ${ets.length ? `<div class="hd"><h2>${L.errBy}</h2></div><ol class="rank">${ets.map(([k, n]) => `<li class="low"><div><span class="nm"><b>${L.errs[k]}</b><span class="bar"><u style="width:${n / etMax * 100}%"></u></span></span><strong>${num(n)}</strong></div></li>`).join("")}</ol>` : ""}`;
   press("rSeg", rKey);
   $("rSeg").onclick = (ev) => { const b = ev.target.closest("button"); if (b) { rKey = b.dataset.v; renderRep(); } };
   const show = (ev) => { const b = ev.target.closest("[data-d]:not([disabled])"); if (!b) return; const i = +b.dataset.d; $("rChart").querySelector(".sel")?.classList.remove("sel"); b.classList.add("sel"); $("rRead").innerHTML = `${fmtD(iso(i))}: <b>${L["w_" + rKey]} ${num(D[i][rKey])}</b>${isAr() ? "، " : ", "}${L.col_p} ${D[i].on}`; };
@@ -586,7 +595,7 @@ async function nightPages(date) {
 }
 async function empPages(e, month) {
   const nights = (await all("nights")).filter((n) => n.date.startsWith(month) && n.e[e.id] && n.e[e.id].st).sort((a, b) => a.date.localeCompare(b.date));
-  const notes = (await all("notes")).filter((n) => n.emp === e.id && ymd(new Date(n.t)).startsWith(month)).sort((a, b) => a.t - b.t);
+  const notes = (await all("notes")).filter((n) => n.emp === e.id && errDay(n).startsWith(month)).sort((a, b) => a.t - b.t);
   const [y, m] = month.split("-").map(Number), mName = new Date(y, m - 1, 1).toLocaleDateString(loc(), { month: "long", year: "numeric" });
   const mk = () => Page(L.p_emp, mName); const pages = [mk()]; let P = pages[0];
   // صورة وبيانات الموظف
@@ -625,8 +634,8 @@ async function monthPages(month) {
   const t = rows.reduce((s, { c }) => (["p", "l", "a", "v", "k", "vou", "aud", "wgt"].forEach((k) => (s[k] = (s[k] || 0) + c[k])), s), {});
   P.boxes([[L.p_count, rows.length], [L.col_p, (t.p || 0) + (t.l || 0), "#15803d"], [L.col_a, t.a || 0, "#b91c1c"], [L.w_vou, t.vou || 0], [L.w_aud, t.aud || 0], [L.w_wgt, t.wgt || 0]]);
   P.head(L.p_summary);
-  P = table(pages, mk, [{ h: "#", w: 5 }, { h: L.emp, w: 31, a: "start" }, { h: L.col_p, w: 9 }, { h: L.col_l, w: 9 }, { h: L.col_a, w: 9 }, { h: L.col_v, w: 9 }, { h: L.w_vou, w: 10 }, { h: L.w_aud, w: 9 }, { h: L.w_wgt, w: 9 }],
-    rows.map(({ e, c }, i) => ({ v: [i + 1, e.name, c.p + c.l, c.l, c.a, c.v + c.k, c.vou, c.aud, c.wgt], c: [, , , , c.a ? "#b91c1c" : null], b: [6] })));
+  P = table(pages, mk, [{ h: "#", w: 5 }, { h: L.emp, w: 24, a: "start" }, { h: L.col_p, w: 9 }, { h: L.col_l, w: 8 }, { h: L.col_a, w: 8 }, { h: L.col_v, w: 9 }, { h: L.w_vou, w: 10 }, { h: L.col_err, w: 9 }, { h: L.w_aud, w: 9 }, { h: L.w_wgt, w: 9 }],
+    rows.map(({ e, c }, i) => ({ v: [i + 1, e.name, c.p + c.l, c.l, c.a, c.v + c.k, c.vou, c.err, c.aud, c.wgt], c: [, , , , c.a ? "#b91c1c" : null, , , c.err ? "#b91c1c" : null], b: [6] })));
   if (P.y > PH - 210) { P = mk(); pages.push(P); }
   P.sign();
   for (const { e } of rows) pages.push(...(await empPages(e, month)));
